@@ -258,16 +258,31 @@
       if (sizeRail) {
         var wrap = document.createElement('div');
         wrap.className = 'anim-size-rail-inline';
+        var headerRow = document.createElement('div');
+        headerRow.className = 'anim-size-header';
         var lbl = document.createElement('label');
         lbl.setAttribute('for', 'anim-size-slider');
         lbl.textContent = 'Animation size';
-        wrap.appendChild(lbl);
+        var valEl = document.createElement('span');
+        valEl.id = 'anim-size-value';
+        valEl.className = 'anim-size-value';
+        headerRow.appendChild(lbl);
+        headerRow.appendChild(valEl);
+        wrap.appendChild(headerRow);
         // Move just the slider, drop the +/- labels (the slider is self-explanatory in horizontal)
         var slider = $('anim-size-slider');
         if (slider) {
           // Reset writing-mode/dir that were set in the legacy CSS
           slider.style.writingMode = 'horizontal-tb';
           slider.style.direction = 'ltr';
+          var syncSizeLabel = function () {
+            var v = parseInt(slider.value, 10) || 5;
+            var factor = v <= 5 ? (0.75 + (v - 1) * 0.0625) : (1.0 + (v - 5) * 0.1875);
+            valEl.textContent = Math.round(factor * 100) + '%';
+          };
+          slider.addEventListener('input', syncSizeLabel);
+          slider.addEventListener('change', syncSizeLabel);
+          syncSizeLabel();
           wrap.appendChild(slider);
         }
         displayBody.appendChild(wrap);
@@ -522,6 +537,16 @@
       t.addEventListener('click', function () {
         if (sheet.classList.contains('collapsed')) expand();
         showTab(t.dataset.panel);
+      });
+    });
+
+    // Auto-collapse the expanded mobile sheet when playback starts so the
+    // visual metronome stage expands back to full size.
+    ['play-btn', 'count-in-1-play-btn', 'count-in-play-btn'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (!sheet.classList.contains('collapsed')) collapse();
       });
     });
 

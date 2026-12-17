@@ -95,7 +95,9 @@ function _detail(mode) {
     }
     case 'song': {
       var n = state.songSections.length;
-      return n === 0 ? 'no sections yet' : n + (n === 1 ? ' section' : ' sections');
+      if (n === 0) return 'no sections yet';
+      var totalBars = state.songSections.reduce(function(sum, s) { return sum + (s.measures || 0); }, 0);
+      return n + (n === 1 ? ' section' : ' sections') + ', ' + totalBars + (totalBars === 1 ? ' bar' : ' bars');
     }
     case 'counting-trainer': {
       var parts = [];

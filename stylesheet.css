@@ -575,15 +575,20 @@ main {
 }
 
 .tempo-presets-reset-btn {
-  padding: 10px 18px;
-  border: 1px solid var(--vm-border);
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--vm-border-strong);
+  border-radius: 10px;
   background: transparent;
   color: var(--vm-fg-2);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
   font-family: var(--vm-font-sans);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .tempo-presets-reset-btn:hover {
   border-color: var(--vm-danger);
@@ -2053,6 +2058,10 @@ footer p {
   display: inline;
 }
 
+.unit-ms {
+  text-transform: none;
+}
+
 .bluetooth-delay-range {
   width: 100%;
   margin-top: 10px;
@@ -2062,19 +2071,28 @@ footer p {
 
 .settings-buttons {
   margin-top: 24px;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .settings-btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   background: var(--vm-indigo);
   color: white;
   border: none;
-  border-radius: 8px;
-  padding: 12px 32px;
-  font-size: 1rem;
+  border-radius: 10px;
+  padding: 0 24px;
+  font-family: inherit;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .settings-btn-close:hover {
@@ -2083,21 +2101,26 @@ footer p {
 
 /* "Turn off" in a practice mode's editor — returns to a steady beat */
 .mode-off-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   background: transparent;
   color: var(--vm-fg-2);
   border: 1px solid var(--vm-border-strong);
-  border-radius: 8px;
-  padding: 11px 20px;
-  margin-right: 8px;
+  border-radius: 10px;
+  padding: 0 18px;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .mode-off-btn:hover {
   color: var(--vm-fg-1);
   border-color: var(--vm-fg-3);
+  background: var(--vm-bg-panel-2);
 }
 
 .mode-note {
@@ -2672,15 +2695,20 @@ footer p {
 
 /* Save Song button */
 .song-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   background: var(--vm-purple);
   color: white;
   border: none;
-  border-radius: 8px;
-  padding: 10px 20px;
-  font-size: 0.9rem;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .song-save-btn:hover {
@@ -3093,6 +3121,20 @@ footer p {
   background: #7f1d1d;
   border-color: #7f1d1d;
   color: #fff;
+}
+
+@media (pointer: coarse) {
+  .cr-accent-btn,
+  .cr-accent-btn.active {
+    min-width: 36px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+  .cr-saved-del-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 0.9rem;
+  }
 }
 
 @media (max-width: 480px) {
