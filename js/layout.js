@@ -370,6 +370,8 @@
 
     function closePanel() {
       host.classList.remove('open');
+      host.setAttribute('aria-hidden', 'true');
+      host.inert = true;
       if (scrim) scrim.classList.remove('open');
       var pressed = rail.querySelector('[aria-pressed="true"]');
       if (pressed) pressed.setAttribute('aria-pressed', 'false');
@@ -381,6 +383,8 @@
       if (!match) return;
       panels.forEach(function (p) { p.classList.toggle('is-open', p === match); });
       host.classList.add('open');
+      host.setAttribute('aria-hidden', 'false');
+      host.inert = false;
       if (scrim) scrim.classList.add('open');
       rail.querySelectorAll('.rail-btn').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.panel === name));
@@ -417,6 +421,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && host.classList.contains('open')) {
+        if (document.querySelector('.settings-modal:not(.hidden), .camera-modal:not(.hidden)')) return;
         closePanel();
       }
     });
@@ -427,8 +432,24 @@
     var sheet = document.getElementById('mobile-sheet');
     if (!sheet) return;
 
-    function expand() { sheet.classList.remove('collapsed'); }
-    function collapse() { sheet.classList.add('collapsed'); }
+    var tabs = sheet.querySelectorAll('.sheet-tab');
+    var activeTab = tabs.length ? tabs[0].dataset.panel : null;
+
+    function syncTabPressed() {
+      var isCollapsed = sheet.classList.contains('collapsed');
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-pressed', String(!isCollapsed && t.dataset.panel === activeTab));
+      });
+    }
+
+    function expand() {
+      sheet.classList.remove('collapsed');
+      syncTabPressed();
+    }
+    function collapse() {
+      sheet.classList.add('collapsed');
+      syncTabPressed();
+    }
 
     var grip = sheet.querySelector('.sheet-grip');
     if (grip) {
@@ -454,9 +475,9 @@
     }
 
     // Tabs
-    var tabs = sheet.querySelectorAll('.sheet-tab');
     function showTab(name) {
-      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.panel === name)); });
+      activeTab = name;
+      syncTabPressed();
       var mobileHost = document.getElementById('panel-host-mobile');
       var panels = mobileHost ? mobileHost.querySelectorAll('.panel') : [];
       panels.forEach(function (p) { p.classList.toggle('is-open', p.dataset.panel === name); });
@@ -514,14 +535,12 @@
     // Now that the panels live in the correct host for this viewport,
     // pick the default tab so the sheet has content the first time the
     // user opens it (instead of expanding to an empty panel area).
-    if (tabs.length) showTab(tabs[0].dataset.panel);
+    if (activeTab) showTab(activeTab);
 
     var listener = function (e) {
       syncHosts(e.matches);
       // After the panels move between hosts, re-apply the active tab.
-      var active = sheet.querySelector('.sheet-tab[aria-pressed="true"]');
-      if (active) showTab(active.dataset.panel);
-      else if (tabs.length) showTab(tabs[0].dataset.panel);
+      if (activeTab) showTab(activeTab);
     };
     if (mq.addEventListener) mq.addEventListener('change', listener);
     else mq.addListener(listener);

@@ -7,6 +7,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
+  color-scheme: light;
+
   /* ── Brand ──────────────────────────────────────────────────────────── */
   --vm-indigo:         #667eea;   /* primary — buttons, sliders, focus */
   --vm-indigo-deep:    #5a67d8;   /* primary:hover / pressed */
@@ -19,11 +21,17 @@
   --vm-success-deep:   #38a169;
   --vm-danger:         #e53e3e;   /* stop / destructive */
   --vm-danger-soft-bg: #fed7d7;
+  --vm-danger-soft-hover: #feb2b2;
   --vm-warning:        #d69e2e;   /* two-measure active */
   --vm-warning-bg:     #fffbeb;
   --vm-info:           #2b6cb0;
   --vm-info-bg:        #ebf8ff;
   --vm-info-border:    #bee3f8;
+  --vm-purple-soft-bg: #f0e6ff;
+  --vm-orange-soft-bg: #fff4e8;
+  --vm-orange-border:  #e07818;
+  --vm-link-bg:        #f0f4ff;
+  --vm-link-border:    #c3d0f5;
 
   /* ── Foreground (light surface) ─────────────────────────────────────── */
   --vm-fg-1:           #0f172a;   /* headings, input values */
@@ -45,9 +53,11 @@
   --vm-bg-rail:        #ffffff;   /* icon rail */
   --vm-bg-rail-active: rgba(99, 102, 241, 0.10);
   --vm-bg-overlay:     rgba(255, 255, 255, 0.85);
+  --vm-bg-overlay-strong: rgba(255, 255, 255, 0.94);
   --vm-text-on-accent: #ffffff;
   --vm-accent:         #6366f1;   /* unified accent — slightly cooler indigo */
   --vm-accent-deep:    #4f46e5;
+  --vm-accent-text:    #4f46e5;   /* high-contrast accent text on soft bg */
   --vm-accent-soft:    rgba(99, 102, 241, 0.14);
 
   --vm-elev-1:         0 1px 2px rgba(15, 23, 42, 0.05);
@@ -247,6 +257,8 @@ html, body {
    Variable names match light theme so all existing CSS adapts.
    ========================================================= */
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --vm-fg-1:           #f8fafc;
   --vm-fg-2:           #e2e8f0;
   --vm-fg-3:           #94a3b8;
@@ -264,9 +276,11 @@ html, body {
   --vm-bg-rail:        #111827;
   --vm-bg-rail-active: rgba(129, 140, 248, 0.18);
   --vm-bg-overlay:     rgba(2, 6, 23, 0.78);
+  --vm-bg-overlay-strong: rgba(17, 24, 39, 0.94);
   --vm-text-on-accent: #ffffff;
   --vm-accent:         #818cf8;
   --vm-accent-deep:    #6366f1;
+  --vm-accent-text:    #c7d2fe;
   --vm-accent-soft:    rgba(129, 140, 248, 0.18);
 
   --vm-indigo:         #818cf8;
@@ -276,6 +290,18 @@ html, body {
   --vm-indigo-ring:    rgba(129, 140, 248, 0.40);
   --vm-indigo-halo:    rgba(129, 140, 248, 0.50);
   --vm-purple-ring:    rgba(167, 139, 250, 0.45);
+
+  --vm-danger-soft-bg: rgba(229, 62, 62, 0.20);
+  --vm-danger-soft-hover: rgba(229, 62, 62, 0.32);
+  --vm-warning-bg:     rgba(214, 158, 46, 0.18);
+  --vm-info:           #7dd3fc;
+  --vm-info-bg:        rgba(56, 189, 248, 0.16);
+  --vm-info-border:    rgba(56, 189, 248, 0.35);
+  --vm-purple-soft-bg: rgba(167, 139, 250, 0.18);
+  --vm-orange-soft-bg: rgba(251, 146, 60, 0.18);
+  --vm-orange-border:  #fb923c;
+  --vm-link-bg:        rgba(129, 140, 248, 0.12);
+  --vm-link-border:    rgba(129, 140, 248, 0.35);
 
   --vm-scrim:          rgba(2, 6, 23, 0.78);
 
@@ -295,6 +321,8 @@ html, body {
    until then, this media query carries dark users automatically. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
     --vm-fg-1:           #f8fafc;
     --vm-fg-2:           #e2e8f0;
     --vm-fg-3:           #94a3b8;
@@ -312,8 +340,11 @@ html, body {
     --vm-bg-rail:        #111827;
     --vm-bg-rail-active: rgba(129, 140, 248, 0.18);
     --vm-bg-overlay:     rgba(2, 6, 23, 0.78);
+    --vm-bg-overlay-strong: rgba(17, 24, 39, 0.94);
+    --vm-text-on-accent: #ffffff;
     --vm-accent:         #818cf8;
     --vm-accent-deep:    #6366f1;
+    --vm-accent-text:    #c7d2fe;
     --vm-accent-soft:    rgba(129, 140, 248, 0.18);
 
     --vm-indigo:         #818cf8;
@@ -322,6 +353,19 @@ html, body {
     --vm-indigo-focus:   rgba(129, 140, 248, 0.30);
     --vm-indigo-ring:    rgba(129, 140, 248, 0.40);
     --vm-indigo-halo:    rgba(129, 140, 248, 0.50);
+    --vm-purple-ring:    rgba(167, 139, 250, 0.45);
+
+    --vm-danger-soft-bg: rgba(229, 62, 62, 0.20);
+    --vm-danger-soft-hover: rgba(229, 62, 62, 0.32);
+    --vm-warning-bg:     rgba(214, 158, 46, 0.18);
+    --vm-info:           #7dd3fc;
+    --vm-info-bg:        rgba(56, 189, 248, 0.16);
+    --vm-info-border:    rgba(56, 189, 248, 0.35);
+    --vm-purple-soft-bg: rgba(167, 139, 250, 0.18);
+    --vm-orange-soft-bg: rgba(251, 146, 60, 0.18);
+    --vm-orange-border:  #fb923c;
+    --vm-link-bg:        rgba(129, 140, 248, 0.12);
+    --vm-link-border:    rgba(129, 140, 248, 0.35);
 
     --vm-scrim:          rgba(2, 6, 23, 0.78);
 

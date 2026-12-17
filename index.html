@@ -106,7 +106,7 @@
         <div id="panel-scrim" class="scrim" aria-hidden="true"></div>
 
         <!-- Desktop panel flyout -->
-        <aside id="panel-host" class="panel-host" aria-hidden="true">
+        <aside id="panel-host" class="panel-host" aria-hidden="true" inert>
           <div class="panel-header">
             <span class="panel-title">
               <span class="panel-emoji" aria-hidden="true" id="panel-host-emoji">🎨</span>
@@ -141,10 +141,10 @@
           <div class="tempo-slider-row" id="sheet-tempo-slot"></div>
           <div class="transport-meta" id="sheet-meta-slot"></div>
         </div>
-        <div class="sheet-tabs" role="tablist">
-          <button class="sheet-tab" data-panel="display" role="tab" aria-pressed="false">🎨 Display</button>
-          <button class="sheet-tab" data-panel="sound"   role="tab" aria-pressed="false">🔊 Sound</button>
-          <button class="sheet-tab" data-panel="rhythm"  role="tab" aria-pressed="false">🎵 Practice</button>
+        <div class="sheet-tabs" role="group" aria-label="Control panels">
+          <button class="sheet-tab" data-panel="display" aria-pressed="false">🎨 Display</button>
+          <button class="sheet-tab" data-panel="sound"   aria-pressed="false">🔊 Sound</button>
+          <button class="sheet-tab" data-panel="rhythm"  aria-pressed="false">🎵 Practice</button>
         </div>
         <div class="panel-host-mobile" id="panel-host-mobile"></div>
       </div>
@@ -326,8 +326,6 @@
               <button id="custom-rhythm-btn" class="utility-btn" title="Custom Rhythm">🥁</button>
               <button id="song-sections-btn" class="utility-btn" title="Song Sections">🎶</button>
               <button id="counting-trainer-btn" class="utility-btn" title="Counting Trainer">🎯</button>
-              <button id="fullscreen-btn" class="utility-btn" title="Fullscreen Mode">⛶</button>
-              <button id="settings-btn" class="utility-btn" title="Settings">⚙️</button>
               <button id="remote-btn" class="utility-btn hidden" title="Phone Remote Control">📱</button>
             </div>
           </div>
@@ -340,9 +338,9 @@
     </div>
 
     <!-- Advanced Settings Modal -->
-    <div id="settings-modal" class="settings-modal hidden">
+    <div id="settings-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
       <div class="settings-container">
-        <h2>Settings</h2>
+        <h2 id="settings-modal-title">Settings</h2>
 
         <div class="setting-group">
           <label class="setting-label" for="theme-select">Theme</label>
@@ -440,9 +438,9 @@
     </div>
 
     <!-- Tempo Presets Editor Modal -->
-    <div id="tempo-presets-modal" class="settings-modal hidden">
+    <div id="tempo-presets-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tempo-presets-modal-title">
       <div class="settings-container tempo-presets-container">
-        <h2>Tempo Presets</h2>
+        <h2 id="tempo-presets-modal-title">Tempo Presets</h2>
         <div id="tempo-presets-list" class="tempo-presets-list"></div>
         <div class="settings-buttons">
           <button id="tempo-presets-reset-btn" class="tempo-presets-reset-btn">Reset to defaults</button>
@@ -480,9 +478,9 @@
     </div>
 
     <!-- Camera Modal for Selfie -->
-    <div id="camera-modal" class="camera-modal hidden">
+    <div id="camera-modal" class="camera-modal hidden" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
       <div class="camera-container">
-        <h2>Take a Selfie</h2>
+        <h2 id="camera-modal-title">Take a Selfie</h2>
         <p>Position your face in the circle</p>
         <div class="camera-preview-wrapper">
           <video id="camera-video" autoplay playsinline></video>
@@ -617,9 +615,9 @@
     </div>
 
     <!-- Remote Control QR Modal -->
-    <div id="remote-modal" class="settings-modal hidden">
+    <div id="remote-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="remote-modal-title">
       <div class="settings-container">
-        <h2>Phone Remote Control</h2>
+        <h2 id="remote-modal-title">Phone Remote Control</h2>
 
         <!-- Single-QR section: used in peer/WebRTC-only mode (GitHub Pages, static host) -->
         <div id="remote-single-section">
