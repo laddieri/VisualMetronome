@@ -174,10 +174,17 @@ body {
 
 .kids-controls {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.kids-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 20px;
+  gap: 12px 22px;
 }
 
 .kids-btn {
@@ -238,14 +245,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 118px;
-  padding: 6px 12px;
+  justify-content: center;
+  gap: 2px;
+  min-width: 132px;
+  padding: 8px 16px;
   background: var(--k-white);
   border: 3px solid var(--k-ink);
   border-radius: 18px;
+  line-height: 1.15;
 }
 .kids-speed-name {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 700;
 }
 .kids-speed-bpm {
@@ -261,8 +271,9 @@ body {
   gap: 8px;
 }
 .kids-label {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 600;
+  line-height: 1;
   color: var(--k-label);
 }
 .kids-friend {
@@ -287,12 +298,20 @@ body {
   font-size: 1.4rem;
   padding: 0;
 }
-.kids-chip[aria-checked="true"] { background: var(--k-pink); color: var(--k-white); }
+.kids-chip[aria-checked="true"] {
+  background: var(--k-pink);
+  color: var(--k-ink);
+  transform: translateY(-2px);
+}
+.kids-chip[aria-checked="true"]:active { transform: translateY(4px); }
 
 @media (max-width: 480px) {
   .kids-app { padding: 10px 16px 12px; gap: 8px; }
+  .kids-controls { gap: 10px; }
+  .kids-row { gap: 10px 16px; }
   .kids-play { font-size: 1.5rem; min-width: 150px; padding: 8px 22px; }
   .kids-round { width: 54px; height: 54px; font-size: 1.6rem; }
+  .kids-speed { padding: 7px 14px; min-width: 122px; }
   .kids-chip { width: 44px; height: 44px; }
   .kids-friend { width: 46px; height: 46px; font-size: 1.5rem; }
 }

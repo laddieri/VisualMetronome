@@ -162,11 +162,26 @@ function setup() {
 
   // Bring back the user's last-used settings now that every listener is wired
   restoreSettings();
+
+  // Keep the canvas sized to its stage wrapper whenever layout changes
+  // (e.g., docking/undocking the desktop side panel or collapsing the mobile sheet).
+  const canvasWrapper = document.querySelector('.stage > .canvas-wrapper');
+  if (canvasWrapper && typeof ResizeObserver !== 'undefined') {
+    let resizeRaf = 0;
+    new ResizeObserver(() => {
+      if (state.isFullscreen || resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        windowResized();
+      });
+    }).observe(canvasWrapper);
+  }
 }
 
 // Handle window resize for responsive canvas
 export function windowResized() {
   const size = state.isFullscreen ? getFullscreenCanvasSize() : getCanvasSize();
+  if (size.width === state.canvasWidth && size.height === state.canvasHeight) return;
   state.canvasWidth = size.width;
   state.canvasHeight = size.height;
   state.canvasScale = size.scale;
@@ -267,8 +282,9 @@ function draw() {
     state.animal2.display();
   }
 
-  // Counting trainer "ready" indicator — shown when armed and not yet playing
-  if (state.countingTrainerEnabled && Tone.Transport.state !== 'started') {
+  // Counting trainer "ready" indicator — only drawn on canvas in fullscreen
+  // (in normal view, the crisp HTML #mode-badge above the stage displays it).
+  if (state.isFullscreen && state.countingTrainerEnabled && Tone.Transport.state !== 'started') {
     // Semi-transparent banner at top of canvas
     var bannerY = 18;
     var label = 'Counting Trainer: ';
@@ -312,8 +328,9 @@ function draw() {
     rectMode(CORNER);
   }
 
-  // Song mode "ready" indicator — shown when armed and not yet playing
-  if (state.songModeEnabled && state.songSections.length > 0 && Tone.Transport.state !== 'started') {
+  // Song mode "ready" indicator — only drawn on canvas in fullscreen
+  // (in normal view, #mode-badge above the stage displays the section/bar count).
+  if (state.isFullscreen && state.songModeEnabled && state.songSections.length > 0 && Tone.Transport.state !== 'started') {
     var songBannerY = state.countingTrainerEnabled ? 66 : 18;
     var totalMeas = 0;
     for (var si = 0; si < state.songSections.length; si++) totalMeas += state.songSections[si].measures;

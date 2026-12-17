@@ -9,7 +9,15 @@ export function tmpCalcM2BPM() {
   return linkedM2BPM(m1.bpm, m1.subdivision, state.twoMeasurePattern[1].subdivision, state.tmpLinkMode);
 }
 
-// Sync M1 BPM from main tempo, recalculate M2, and refresh ♪ readouts.
+function formatMeasureReadout(m) {
+  var bpm = Math.round(m.bpm);
+  var n = parseInt(m.subdivision, 10);
+  if (!n || n < 2) return '♩ = ' + bpm + ' BPM';
+  var sym = n === 2 ? '♪' : '÷' + n;
+  return '♩ = ' + bpm + ' BPM  ·  ' + sym + ' = ' + Math.round(m.bpm * n) + '/min';
+}
+
+// Sync M1 BPM from main tempo, recalculate M2, and refresh tempo/subdivision readouts.
 function tmpSyncAll() {
   // While TMP is actively playing, twoMeasurePattern[0].bpm is the
   // authoritative M1 tempo.  cachedBPM may have been updated to M2's BPM
@@ -20,9 +28,9 @@ function tmpSyncAll() {
   }
   state.twoMeasurePattern[1].bpm = tmpCalcM2BPM();
   var r1 = document.getElementById('tmp-m1-eighth-readout');
-  if (r1) r1.textContent = '♪ = ' + Math.round(state.twoMeasurePattern[0].bpm * 2) + '/min';
+  if (r1) r1.textContent = formatMeasureReadout(state.twoMeasurePattern[0]);
   var r2 = document.getElementById('tmp-m2-eighth-readout');
-  if (r2) r2.textContent = '♪ = ' + Math.round(state.twoMeasurePattern[1].bpm * 2) + '/min';
+  if (r2) r2.textContent = formatMeasureReadout(state.twoMeasurePattern[1]);
 }
 
 // ── Two-Measure Pattern ────────────────────────────────────────────────────
