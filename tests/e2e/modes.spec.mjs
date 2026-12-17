@@ -257,7 +257,7 @@ test('the clapping hands from Kids mode are an animation too', async ({ page, er
       return start.apply(this, args);
     };
   });
-  await page.locator('tone-play-toggle').click();
+  await page.locator('#play-btn').click();
   await expect.poll(() => page.evaluate(() => window.__claps), { timeout: 5000 }).toBeGreaterThan(1);
   await page.locator('#stop-btn').click();
   expect(errors).toEqual([]);

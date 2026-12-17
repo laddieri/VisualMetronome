@@ -61,13 +61,25 @@
         </div>
         <div class="header-actions">
           <a id="kids-mode-btn" class="header-btn header-btn--labeled" href="kids.html" title="Kids mode: big buttons and clapping hands" aria-label="Kids mode">
-            <span class="header-btn-icon" aria-hidden="true">👏</span><span class="header-btn-label">Kids</span>
+            <span class="header-btn-icon" aria-hidden="true">
+              <svg class="vm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </span><span class="header-btn-label">Kids</span>
           </a>
+          <button id="theme-toggle-btn" class="header-btn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span class="header-btn-icon" aria-hidden="true">
+              <svg class="vm-icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg class="vm-icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
           <button id="fullscreen-btn" class="header-btn header-btn--labeled" title="Fullscreen" aria-label="Fullscreen">
-            <span class="header-btn-icon" aria-hidden="true">⛶</span><span class="header-btn-label">Fullscreen</span>
+            <span class="header-btn-icon" aria-hidden="true">
+              <svg class="vm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </span><span class="header-btn-label">Fullscreen</span>
           </button>
           <button id="settings-btn" class="header-btn header-btn--labeled" title="Settings" aria-label="Settings">
-            <span class="header-btn-icon" aria-hidden="true">⚙</span><span class="header-btn-label">Settings</span>
+            <span class="header-btn-icon" aria-hidden="true">
+              <svg class="vm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span><span class="header-btn-label">Settings</span>
           </button>
           <span id="header-remote-slot"></span>
         </div>
@@ -75,15 +87,21 @@
 
       <nav id="icon-rail" class="icon-rail" aria-label="Control panels">
         <button class="rail-btn" data-panel="display" aria-pressed="false">
-          <span class="rail-icon" aria-hidden="true">🎨</span>
+          <span class="rail-icon" aria-hidden="true">
+            <svg class="vm-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+          </span>
           <span class="rail-label">Display</span>
         </button>
         <button class="rail-btn" data-panel="sound" aria-pressed="false">
-          <span class="rail-icon" aria-hidden="true">🔊</span>
+          <span class="rail-icon" aria-hidden="true">
+            <svg class="vm-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
           <span class="rail-label">Sound</span>
         </button>
         <button class="rail-btn" data-panel="rhythm" aria-pressed="false">
-          <span class="rail-icon" aria-hidden="true">🎵</span>
+          <span class="rail-icon" aria-hidden="true">
+            <svg class="vm-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
           <span class="rail-label">Practice</span>
         </button>
       </nav>
@@ -96,7 +114,9 @@
             <span class="mode-badge-name"></span>
             <span class="mode-badge-detail"></span>
           </button>
-          <button type="button" class="mode-badge-off" aria-label="Turn off practice mode" title="Back to a steady beat">✕</button>
+          <button type="button" class="mode-badge-off" aria-label="Turn off practice mode" title="Back to a steady beat">
+            <svg class="vm-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <div class="canvas-wrapper">
@@ -109,10 +129,12 @@
         <aside id="panel-host" class="panel-host" aria-hidden="true" inert>
           <div class="panel-header">
             <span class="panel-title">
-              <span class="panel-emoji" aria-hidden="true" id="panel-host-emoji">🎨</span>
+              <span class="panel-emoji" aria-hidden="true" id="panel-host-emoji"></span>
               <span id="panel-host-name">Display</span>
             </span>
-            <button class="panel-close" aria-label="Close panel">✕</button>
+            <button class="panel-close" aria-label="Close panel">
+              <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
           <div class="panel" data-panel="display">
             <div class="panel-body" id="panel-display-body"></div>
@@ -142,9 +164,18 @@
           <div class="transport-meta" id="sheet-meta-slot"></div>
         </div>
         <div class="sheet-tabs" role="group" aria-label="Control panels">
-          <button class="sheet-tab" data-panel="display" aria-pressed="false">🎨 Display</button>
-          <button class="sheet-tab" data-panel="sound"   aria-pressed="false">🔊 Sound</button>
-          <button class="sheet-tab" data-panel="rhythm"  aria-pressed="false">🎵 Practice</button>
+          <button class="sheet-tab" data-panel="display" aria-pressed="false">
+            <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+            <span>Display</span>
+          </button>
+          <button class="sheet-tab" data-panel="sound" aria-pressed="false">
+            <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Sound</span>
+          </button>
+          <button class="sheet-tab" data-panel="rhythm" aria-pressed="false">
+            <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Practice</span>
+          </button>
         </div>
         <div class="panel-host-mobile" id="panel-host-mobile"></div>
       </div>
@@ -191,20 +222,29 @@
           <div class="controls-primary">
             <div class="play-button-group">
               <div id="play-buttons-container">
-                <tone-play-toggle class='toggle'></tone-play-toggle>
-                <button id="count-in-1-play-btn" class="toggle count-in-btn" title="Play after a 1-bar count-in" aria-label="Play after a 1-bar count-in"><span class="ci-num">+1</span><span class="ci-unit">bar</span></button>
-                <button id="count-in-play-btn" class="toggle count-in-btn" title="Play after a 2-bar count-in" aria-label="Play after a 2-bar count-in"><span class="ci-num">+2</span><span class="ci-unit">bars</span></button>
+                <button id="play-btn" type="button" class="toggle play-btn" aria-label="Play" title="Play (Space)">
+                  <svg class="vm-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                </button>
+                <button id="count-in-1-play-btn" type="button" class="toggle count-in-btn" title="Play after a 1-bar count-in" aria-label="Play after a 1-bar count-in"><span class="ci-num">+1</span><span class="ci-unit">bar</span></button>
+                <button id="count-in-play-btn" type="button" class="toggle count-in-btn" title="Play after a 2-bar count-in" aria-label="Play after a 2-bar count-in"><span class="ci-num">+2</span><span class="ci-unit">bars</span></button>
               </div>
-              <button id="stop-btn" class="toggle stop-btn hidden" title="Stop">&#9646;&#9646; Stop</button>
+              <button id="stop-btn" type="button" class="toggle stop-btn hidden" title="Stop (Space)" aria-label="Stop">
+                <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <span>Stop</span>
+              </button>
             </div>
 
             <div class="tempo-controls">
               <div class="tempo-header">
-                <label class="control-label">Tempo</label>
-                <select id="tempo-marking" class="tempo-marking-dropdown">
-                  <option value="">Preset...</option>
-                </select>
-                <button id="tempo-presets-edit-btn" class="tempo-presets-edit-btn" title="Edit presets">✏️</button>
+                <label class="control-label" for="tempo-slider">Tempo</label>
+                <div class="tempo-preset-group">
+                  <select id="tempo-marking" class="tempo-marking-dropdown" aria-label="Tempo preset">
+                    <option value="">Preset...</option>
+                  </select>
+                  <button id="tempo-presets-edit-btn" type="button" class="tempo-presets-edit-btn" title="Edit presets" aria-label="Edit tempo presets">
+                    <svg class="vm-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                </div>
               </div>
               <div class="tempo-slider-row">
                 <input type="range" id="tempo-slider" class="tempo-range" min="30" max="300" value="96" step="1">
@@ -253,20 +293,24 @@
               <label class="control-label">Animation</label>
               <div class="animation-selector-row">
                 <select id="animal-selector" class="control-dropdown">
-                  <option value="circle">⚫ Circles</option>
+                  <option value="circle">Circles</option>
                   <!-- <option value="pig">🐷 Pig</option> -->
                   <!-- <option value="selfie">📸 Selfie</option> -->
-                  <option value="conductor">🎼 Conductor</option>
-                  <option value="conductor3d">🎭 3D Conductor</option>
-                  <option value="pendulum">🕰️ Pendulum</option>
-                  <option value="hands">👏 Clapping Hands</option>
+                  <option value="conductor">Conductor</option>
+                  <option value="conductor3d">3D Conductor</option>
+                  <option value="pendulum">Pendulum</option>
+                  <option value="hands">Clapping Hands</option>
                   <!-- <option value="webgpu">✨ WebGPU</option> -->
                   <!-- The score is Custom rhythm's view (Practice panel), so it isn't
                        offered here; modes.js selects it when custom rhythm is on. -->
-                  <option id="notation-score-option" value="score" hidden>🎵 Score</option>
+                  <option id="notation-score-option" value="score" hidden>Score</option>
                 </select>
-                <button id="conductor-selfie-btn" class="conductor-selfie-btn" style="display:none" title="Add your face to the conductor">📷</button>
-                <button id="circle-selfie-btn"    class="conductor-selfie-btn" style="display:none" title="Use a selfie as the circle shape">📷</button>
+                <button id="conductor-selfie-btn" type="button" class="conductor-selfie-btn" style="display:none" title="Add your face to the conductor" aria-label="Add your face to the conductor">
+                  <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </button>
+                <button id="circle-selfie-btn" type="button" class="conductor-selfie-btn" style="display:none" title="Use a selfie as the circle shape" aria-label="Use a selfie as the circle shape">
+                  <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </button>
               </div>
             </div>
 
@@ -451,7 +495,9 @@
 
     <!-- Fullscreen Overlay -->
     <div id="fullscreen-overlay" class="fullscreen-overlay hidden">
-      <button id="fullscreen-exit-btn" class="fullscreen-exit-btn" title="Exit Fullscreen">✕</button>
+      <button id="fullscreen-exit-btn" type="button" class="fullscreen-exit-btn" title="Exit Fullscreen (Esc)" aria-label="Exit Fullscreen">
+        <svg class="vm-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
       <div class="fullscreen-canvas-wrapper">
         <!-- Canvas will be moved here when fullscreen -->
         <div id="notation-display-fs-wrapper" class="notation-display-wrapper" style="display:none"></div>

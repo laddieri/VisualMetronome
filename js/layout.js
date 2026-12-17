@@ -55,6 +55,22 @@
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  function isEffectiveDark() {
+    var explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') return explicit === 'dark';
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function syncThemeToggleButton() {
+    var btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    var dark = isEffectiveDark();
+    var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', String(dark));
+  }
+
   function applyTheme(theme) {
     if (theme === 'dark' || theme === 'light') {
       document.documentElement.setAttribute('data-theme', theme);
@@ -63,6 +79,7 @@
     }
     syncCanvasBg();
     syncBallDefault();
+    syncThemeToggleButton();
   }
 
   function initTheme() {
@@ -83,12 +100,26 @@
       });
     }
 
+    var toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        var next = isEffectiveDark() ? 'light' : 'dark';
+        applyTheme(next);
+        if (sel) sel.value = next;
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+      });
+    }
+
     // If the user changes their OS preference while the app is open AND they
-    // haven't picked an explicit theme, keep the canvas color in sync.
+    // haven't picked an explicit theme, keep the canvas color and toggle icon in sync.
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var listener = function () {
-        if (!document.documentElement.getAttribute('data-theme')) syncCanvasBg();
+        if (!document.documentElement.getAttribute('data-theme')) {
+          syncCanvasBg();
+          syncBallDefault();
+          syncThemeToggleButton();
+        }
       };
       if (mq.addEventListener) mq.addEventListener('change', listener);
       else mq.addListener(listener);
@@ -351,7 +382,11 @@
       remoteBtn.classList.remove('utility-btn', 'hidden');
       remoteBtn.classList.add('header-btn', 'header-btn--labeled');
       remoteBtn.innerHTML =
-        '<span class="header-btn-icon" aria-hidden="true">📱</span>' +
+        '<span class="header-btn-icon" aria-hidden="true">' +
+          '<svg class="vm-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>' +
+          '</svg>' +
+        '</span>' +
         '<span class="header-btn-label">Remote</span>';
       remoteBtn.title = 'Phone Remote Control';
       remoteBtn.setAttribute('aria-label', 'Phone Remote Control');
@@ -389,15 +424,16 @@
       rail.querySelectorAll('.rail-btn').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.panel === name));
       });
-      // Sync panel header label
+      // Sync panel header icon & label from the matching rail button
       var meta = {
-        display: { emoji: '🎨', label: 'Display' },
-        sound:   { emoji: '🔊', label: 'Sound' },
-        rhythm:  { emoji: '🎵', label: 'Practice' }
-      }[name] || { emoji: '', label: '' };
+        display: { label: 'Display' },
+        sound:   { label: 'Sound' },
+        rhythm:  { label: 'Practice' }
+      }[name] || { label: '' };
       var emEl = document.getElementById('panel-host-emoji');
       var nmEl = document.getElementById('panel-host-name');
-      if (emEl) emEl.textContent = meta.emoji;
+      var railBtn = rail.querySelector('.rail-btn[data-panel="' + name + '"] .rail-icon');
+      if (emEl && railBtn) emEl.innerHTML = railBtn.innerHTML;
       if (nmEl) nmEl.textContent = meta.label;
     }
 
