@@ -346,13 +346,13 @@ scheduleMainBeat();
 
 
 //start/stop the transport
-const _playToggleEl      = document.querySelector('tone-play-toggle');
+const _playBtn           = document.getElementById('play-btn');
 const _countIn1Btn       = document.getElementById('count-in-1-play-btn');
 const _countInBtn        = document.getElementById('count-in-play-btn');
 const _stopBtn           = document.getElementById('stop-btn');
 const _playBtnsContainer = document.getElementById('play-buttons-container');
 
-// Show/hide the combined stop button vs. the two individual play buttons.
+// Show/hide the combined stop button vs. the play & count-in buttons.
 // The play-buttons-container uses visibility (not display) so it always
 // holds its layout space, preventing the tempo slider from shifting.
 function _updatePlayStopUI(playing) {
@@ -365,19 +365,7 @@ function _updatePlayStopUI(playing) {
     _playBtnsContainer.style.pointerEvents = '';
     _stopBtn.classList.add('hidden');
   }
-}
-
-// tone-play-toggle fires 'change' whenever its 'playing' property changes,
-// including when set programmatically. Use this flag to ignore those synthetic
-// events so we don't double-call toggleTransport.
-let _bypassPlayToggle = false;
-
-function _setPlayTogglePlaying(val) {
-  _bypassPlayToggle = true;
-  _playToggleEl.playing = val;
-  // LitElement dispatches 'change' asynchronously via updated(); clear the
-  // flag after a microtask flush so the event is absorbed before we reset.
-  Promise.resolve().then(() => { _bypassPlayToggle = false; });
+  if (_playBtn) _playBtn.setAttribute('aria-pressed', String(playing));
 }
 
 export function _ensureAudioContext(fn) {
@@ -389,10 +377,11 @@ export function _ensureAudioContext(fn) {
 }
 
 // Normal play button: start without count-in
-_playToggleEl.addEventListener('change', () => {
-  if (_bypassPlayToggle) return;
-  _ensureAudioContext(() => toggleTransport(false));
-});
+if (_playBtn) {
+  _playBtn.addEventListener('click', () => {
+    _ensureAudioContext(() => toggleTransport(false));
+  });
+}
 
 // +1 button: start with 1-measure count-in
 _countIn1Btn.addEventListener('click', () => {
@@ -404,7 +393,7 @@ _countInBtn.addEventListener('click', () => {
   _ensureAudioContext(() => toggleTransport(2));
 });
 
-// Stop button: stop the metronome and restore the two play buttons
+// Stop button: stop the metronome and restore the play buttons
 _stopBtn.addEventListener('click', () => {
   toggleTransport(false);
 });
@@ -483,7 +472,6 @@ export function toggleTransport(withCountIn) {
     if (state.checkMyRhythmEnabled) crmEndMonitoring();
     _countIn1Btn.classList.remove('active');
     _countInBtn.classList.remove('active');
-    _setPlayTogglePlaying(false);
     _updatePlayStopUI(false);
   } else {
     // Starting: reset beat counter and start fresh
@@ -543,10 +531,6 @@ export function toggleTransport(withCountIn) {
     }
     Tone.Transport.start();
     keepAwakeStart();
-    // Always sync the play-toggle visual — needed when called from remote
-    // (clicking tone-play-toggle directly already updates it before firing 'change',
-    // so setting .playing = true again is a safe no-op in that path).
-    _setPlayTogglePlaying(true);
     if (countInMeasures === 1) {
       _countIn1Btn.classList.add('active');
     } else if (countInMeasures === 2) {
