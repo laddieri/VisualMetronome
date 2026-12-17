@@ -38,6 +38,11 @@ export function initSettingsListeners() {
         settingsModal.classList.add('hidden');
       }
     });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+        settingsModal.classList.add('hidden');
+      }
+    });
   }
 
   // Time signature change

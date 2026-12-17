@@ -150,6 +150,11 @@ function setup() {
     tempoPresetsModal.addEventListener('click', function(e) {
       if (e.target === tempoPresetsModal) tempoPresetsModal.classList.add('hidden');
     });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !tempoPresetsModal.classList.contains('hidden')) {
+        tempoPresetsModal.classList.add('hidden');
+      }
+    });
   }
 
   // Start WebSocket remote control (only active when running from local server)

@@ -14,6 +14,8 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root { color-scheme: dark; }
+
     body {
       font-family: var(--vm-font-sans);
       background: var(--vm-dark-bg);
@@ -229,17 +231,20 @@
     }
 
     .setting-select {
-      background: var(--vm-dark-bg);
+      background-color: var(--vm-dark-bg);
       color: var(--vm-dark-fg-2);
       border: 1px solid var(--vm-dark-border);
       border-radius: var(--vm-radius-md);
-      padding: 6px 10px;
+      padding: 6px 28px 6px 10px;
       font-size: 0.82rem;
       min-width: 0;
       flex-shrink: 1;
       cursor: pointer;
       -webkit-appearance: none;
       appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
     }
 
     /* ── Toggle switch ────────────────────────────────────────────────────── */
@@ -378,11 +383,10 @@
         <span class="setting-label">Animation</span>
         <select id="r-animation" class="setting-select">
           <option value="circle">Circles</option>
-          <option value="pig">Pig</option>
-          <option value="selfie">Selfie</option>
           <option value="conductor">Conductor</option>
           <option value="conductor3d">3D Conductor</option>
-          <option value="webgpu">WebGPU</option>
+          <option value="pendulum">Pendulum</option>
+          <option value="hands">Clapping Hands</option>
         </select>
       </div>
 
@@ -573,8 +577,8 @@
     // Update visibility of conditional settings (direction, color, rock beat)
     function updateConditionalUI() {
       var anim = rAnimation.value;
-      // Direction hidden for conductor and webgpu modes
-      rDirectionRow.style.display = (anim === 'conductor' || anim === 'conductor3d' || anim === 'webgpu') ? 'none' : '';
+      // Direction only applies to Circles (hidden for conductors, pendulum, hands, score)
+      rDirectionRow.style.display = (anim === 'circle') ? '' : 'none';
       // Color shown only for circle
       rColorRow.style.display = (anim === 'circle') ? '' : 'none';
       // Rock beat shown only when beats = 4; waltz beat shown only when beats = 3

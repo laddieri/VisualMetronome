@@ -431,7 +431,7 @@ export function initCameraListeners() {
     captureBtn.addEventListener('click', capturePhoto);
   }
   if (cancelBtn) {
-    cancelBtn.addEventListener('click', () => {
+    const handleCancel = () => {
       closeCamera();
       // If selfie shape was selected but no photo was taken, revert to 'ball'
       if (!state.selfieImage && state.notationBallStyle === 'selfie') {
@@ -440,7 +440,16 @@ export function initCameraListeners() {
         if (styleEl) styleEl.value = 'ball';
         createAnimals();
       }
-    });
+    };
+    cancelBtn.addEventListener('click', handleCancel);
+    const cameraModal = document.getElementById('camera-modal');
+    if (cameraModal) {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !cameraModal.classList.contains('hidden')) {
+          handleCancel();
+        }
+      });
+    }
   }
   if (recordBtn) {
     recordBtn.addEventListener('click', toggleRecording);

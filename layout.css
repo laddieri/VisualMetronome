@@ -141,7 +141,7 @@ a.header-btn { text-decoration: none; }
 .header-btn.active,
 .header-btn[aria-expanded="true"] {
   background: var(--vm-accent-soft);
-  color: var(--vm-accent-deep);
+  color: var(--vm-accent-text);
   border-color: transparent;
 }
 
@@ -211,7 +211,7 @@ a.header-btn { text-decoration: none; }
 
 .rail-btn[aria-pressed="true"] {
   background: var(--vm-bg-rail-active);
-  color: var(--vm-accent-deep);
+  color: var(--vm-accent-text);
 }
 
 .rail-icon {
@@ -883,7 +883,7 @@ a.header-btn { text-decoration: none; }
   }
 
   .sheet-tab[aria-pressed="true"] {
-    color: var(--vm-accent-deep);
+    color: var(--vm-accent-text);
     border-bottom-color: var(--vm-accent);
   }
 
@@ -993,12 +993,16 @@ a.header-btn { text-decoration: none; }
   color: var(--vm-fg-1) !important;
 }
 
-.settings-container .setting-label,
-.settings-container .setting-hint {
+.settings-container .setting-label {
   color: var(--vm-fg-2);
 }
 
+.settings-container .setting-hint {
+  color: var(--vm-fg-3);
+}
+
 .settings-container .control-dropdown,
+.settings-container select,
 .settings-container input[type="text"],
 .settings-container input[type="number"] {
   background-color: var(--vm-bg-page);
@@ -1110,7 +1114,7 @@ input[type="text"] {
   border: 1px solid var(--vm-accent);
   border-radius: 999px;
   background: var(--vm-accent-soft);
-  color: var(--vm-accent-deep);
+  color: var(--vm-accent-text);
   overflow: hidden;
   flex-shrink: 0;
 }

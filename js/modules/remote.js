@@ -98,6 +98,11 @@ export function initRemoteControl() {
     remoteModal.addEventListener('click', function (e) {
       if (e.target === remoteModal) remoteModal.classList.add('hidden');
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !remoteModal.classList.contains('hidden')) {
+        remoteModal.classList.add('hidden');
+      }
+    });
   }
 }
 
