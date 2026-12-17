@@ -248,28 +248,35 @@ function roundRectPts(l, t, r, b, rad) {
   }
   return pts;
 }
-const PALM_PTS = roundRectPts(-0.31, -0.62, 0.31, 0.02, 0.2);
+const PALM_HALF_W = 0.31;
+const PALM_PTS = roundRectPts(-PALM_HALF_W, -0.62, PALM_HALF_W, 0.02, 0.2);
 const CUFF_PTS = roundRectPts(-0.33, -0.06, 0.33, 0.24, 0.08);
 
 // A finger (or thumb) as a bendy two-joint polyline from inside the palm.
-function fingerPts(x, y, len, angle, bend) {
+function fingerPts(x, y, len, angle, bend, root = [x, y + 0.14]) {
   const a1 = angle + bend * 0.4;
   const a2 = angle + bend;
   const jx = x + Math.sin(a1) * len * 0.55;
   const jy = y - Math.cos(a1) * len * 0.55;
-  return [[x, y + 0.14], [x, y], [jx, jy], [jx + Math.sin(a2) * len * 0.45, jy - Math.cos(a2) * len * 0.45]];
+  return [root, [x, y], [jx, jy], [jx + Math.sin(a2) * len * 0.45, jy - Math.cos(a2) * len * 0.45]];
 }
 
 function drawGlove(P, s, pose) {
   const lineW = Math.max(3, s * 0.045);
   const fingers = FINGERS.map((f, i) =>
     fingerPts(f.x, KNUCKLE_Y, f.len, (i - 1.5) * pose.spread, pose.bend * (0.75 + 0.1 * i) + (pose.wiggle ? pose.wiggle[i] : 0)));
-  const thumb = fingerPts(0.24, -0.1, 0.4, pose.thumb, pose.bend * 0.5);
+  // Root the thumb inside the palm rather than below the wrist so its base
+  // blends smoothly into the palm without bulging over the cuff.
+  const thumb = fingerPts(0.22, -0.18, 0.38, pose.thumb, pose.bend * 0.5, [0.1, -0.16]);
+  // Keep the turned palm at least as wide as the outer fingers so the pinky
+  // edge doesn't step out past the palm near the clap.
+  const palmScaleX = Math.max(1, (Math.abs(FINGERS[0].x) * pose.turn + FINGER_W / 2) / (PALM_HALF_W * pose.turn));
+  const palm = palmScaleX > 1 ? PALM_PTS.map(([x, y]) => [x * palmScaleX, y]) : PALM_PTS;
   // Round fingers keep their width however the palm turns.
   blob([
     () => { tracePts(thumb, P); return 0.17 * s; },
     ...fingers.map((pts) => () => { tracePts(pts, P); return FINGER_W * s; }),
-    () => { tracePts(PALM_PTS, P, true); return 0; },
+    () => { tracePts(palm, P, true); return 0; },
   ], '#ffffff', lineW);
 
   // Where neighbouring fingers overlap, a line keeps them apart.
