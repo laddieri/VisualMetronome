@@ -1042,6 +1042,10 @@ main {
   box-shadow: 0 0 0 3px var(--vm-indigo-focus);
 }
 
+.play-btn-label {
+  display: none;
+}
+
 /* Count-in buttons are secondary to Play: matching 44px height & 12px radius */
 #count-in-1-play-btn,
 #count-in-play-btn {
@@ -1392,14 +1396,14 @@ footer p {
   }
 
   .tempo-range::-webkit-slider-thumb {
-    width: 28px;
-    height: 28px;
-    margin-top: -10px;
+    width: 22px;
+    height: 22px;
+    margin-top: -7px;
   }
 
   .tempo-range::-moz-range-thumb {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 
   .control-label {
