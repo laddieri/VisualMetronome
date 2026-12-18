@@ -153,11 +153,17 @@
         <div class="transport-play" id="transport-play-slot"></div>
         <div class="transport-tempo" id="transport-tempo-slot"></div>
         <div class="transport-meta" id="transport-meta-slot"></div>
+        <button type="button" id="transport-compact-btn" class="transport-compact-btn" aria-label="Minimize controls" title="Minimize controls" aria-pressed="false">
+          <svg class="vm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
 
       <!-- Mobile bottom sheet -->
       <div id="mobile-sheet" class="sheet collapsed">
-        <div class="sheet-grip" aria-label="Drag to expand"></div>
+        <button type="button" id="sheet-grip" class="sheet-grip" aria-label="Minimize controls" title="Minimize controls">
+          <span class="sheet-grip-bar" aria-hidden="true"></span>
+          <svg class="vm-icon sheet-grip-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
         <div class="sheet-transport" id="sheet-transport">
           <div class="transport-play" id="sheet-play-slot"></div>
           <div class="tempo-slider-row" id="sheet-tempo-slot"></div>
