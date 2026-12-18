@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'vm-v15';
+const CACHE_VERSION = 'vm-v16';
 const PRECACHE = CACHE_VERSION + '-precache';
 const RUNTIME  = CACHE_VERSION + '-runtime';
 
@@ -103,13 +103,17 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // App navigations: try network (fresh deploys), fall back to the cached
-  // copy of that page (kids.html or index.html), then to the main shell.
+  // App navigations: revalidate against the server so fresh deploys bypass
+  // GitHub Pages' HTTP cache, falling back to the cached copy of that page
+  // (kids.html or index.html), then to the main shell.
   if (req.mode === 'navigate') {
     const page = url.origin === self.location.origin && /\/kids\.html$/.test(url.pathname)
       ? './kids.html' : './index.html';
+    const navReq = url.origin === self.location.origin
+      ? new Request(req.url, { cache: 'no-cache', redirect: 'manual' })
+      : req;
     event.respondWith(
-      fetch(req)
+      fetch(navReq)
         .then((res) => {
           if (res && res.status === 200 && url.origin === self.location.origin) {
             const copy = res.clone();
@@ -164,11 +168,11 @@ function isCode(url) {
   return /\.(m?js|css|json|webmanifest)$/.test(url.pathname);
 }
 
-// Fetch from the network and refresh the cache; fall back to the cached copy
-// if the network fails or takes longer than NETWORK_TIMEOUT_MS. Fresh copies
-// go into PRECACHE (where the shell lives) so there's one copy per URL.
+// Revalidate against the server and refresh the cache; fall back to the cached
+// copy if the network fails or takes longer than NETWORK_TIMEOUT_MS. Fresh
+// copies go into PRECACHE (where the shell lives) so there's one copy per URL.
 function networkFirst(req) {
-  const network = fetch(req).then((res) => {
+  const network = fetch(new Request(req, { cache: 'no-cache' })).then((res) => {
     if (res && res.status === 200) {
       const copy = res.clone();
       caches.open(PRECACHE).then((c) => c.put(req, copy));
