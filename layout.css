@@ -962,59 +962,88 @@ a.header-btn { text-decoration: none; }
   }
 
   .sheet-grip {
-    appearance: none;
-    background: transparent;
-    border: none;
     width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    padding: 4px 12px 0;
-    height: 28px;
-    min-height: 28px;
-    cursor: pointer;
+    gap: 14px;
+    padding: 6px 14px 4px;
+    min-height: 34px;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     flex-shrink: 0;
     position: relative;
-    color: var(--vm-fg-4);
   }
 
   .sheet-grip-bar {
-    width: 40px;
+    width: 36px;
     height: 4px;
     background: var(--vm-border-strong);
     border-radius: 999px;
-    transition: background var(--vm-duration-fast) var(--vm-ease);
+    flex-shrink: 0;
   }
 
-  .sheet-grip:hover .sheet-grip-bar,
-  .sheet-grip:active .sheet-grip-bar {
-    background: var(--vm-accent);
-  }
-
-  .sheet-grip-chev {
-    display: block;
-    transition: transform var(--vm-duration-base) var(--vm-ease),
-                color var(--vm-duration-fast) var(--vm-ease);
-  }
-
-  .sheet-grip:hover .sheet-grip-chev,
-  .sheet-grip:active .sheet-grip-chev {
-    color: var(--vm-accent);
-  }
-
-  /* Points down in expanded & default collapsed states ("minimize"); flips up in compact ("expand") */
-  .sheet.compact .sheet-grip {
+  .sheet-grip-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
     height: 24px;
-    min-height: 24px;
-    padding: 4px 12px 0;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--vm-border);
+    background: var(--vm-bg-page);
+    color: var(--vm-fg-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--vm-duration-fast) var(--vm-ease),
+                border-color var(--vm-duration-fast) var(--vm-ease),
+                color var(--vm-duration-fast) var(--vm-ease),
+                transform var(--vm-duration-fast) var(--vm-ease);
   }
 
-  .sheet.compact .sheet-grip-chev {
-    transform: rotate(180deg);
+  .sheet-grip-btn[hidden] {
+    display: none;
+  }
+
+  .sheet-grip-btn:hover,
+  .sheet-grip-btn:active {
+    border-color: var(--vm-accent);
+    background: var(--vm-accent-soft);
+    color: var(--vm-accent-text);
+  }
+
+  .sheet-grip-btn:active {
+    transform: scale(0.95);
+  }
+
+  .sheet-grip-btn:focus-visible {
+    outline: none;
+    border-color: var(--vm-accent);
+    box-shadow: 0 0 0 2px var(--vm-indigo-focus);
+  }
+
+  /* In expanded or compact states only one direction is possible: center that arrow cleanly */
+  .sheet:not(.collapsed) .sheet-grip,
+  .sheet.compact .sheet-grip {
+    cursor: pointer;
+  }
+
+  .sheet:not(.collapsed) .sheet-grip-bar,
+  .sheet.compact .sheet-grip-bar {
+    display: none;
+  }
+
+  .sheet:not(.collapsed) .sheet-grip-btn,
+  .sheet.compact .sheet-grip-btn {
+    min-width: 72px;
+  }
+
+  .sheet.compact .sheet-grip {
+    padding: 6px 14px 2px;
+    min-height: 30px;
   }
 
   .sheet-transport {

@@ -160,10 +160,15 @@
 
       <!-- Mobile bottom sheet -->
       <div id="mobile-sheet" class="sheet collapsed">
-        <button type="button" id="sheet-grip" class="sheet-grip" aria-label="Minimize controls" title="Minimize controls">
+        <div id="sheet-grip" class="sheet-grip">
+          <button type="button" id="sheet-expand-btn" class="sheet-grip-btn sheet-grip-btn--up" aria-label="Expand panels" title="Expand panels">
+            <svg class="vm-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
           <span class="sheet-grip-bar" aria-hidden="true"></span>
-          <svg class="vm-icon sheet-grip-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
+          <button type="button" id="sheet-collapse-btn" class="sheet-grip-btn sheet-grip-btn--down" aria-label="Minimize controls" title="Minimize controls">
+            <svg class="vm-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
         <div class="sheet-transport" id="sheet-transport">
           <div class="transport-play" id="sheet-play-slot"></div>
           <div class="tempo-slider-row" id="sheet-tempo-slot"></div>

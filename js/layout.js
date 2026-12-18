@@ -487,21 +487,28 @@
 
     var tabs = sheet.querySelectorAll('.sheet-tab');
     var grip = sheet.querySelector('.sheet-grip');
+    var expandBtn = document.getElementById('sheet-expand-btn');
+    var collapseBtn = document.getElementById('sheet-collapse-btn');
     var activeTab = tabs.length ? tabs[0].dataset.panel : null;
 
     function syncSheetChrome() {
       var isCollapsed = sheet.classList.contains('collapsed');
       var isCompact = sheet.classList.contains('compact');
+      var isExpanded = !isCollapsed && !isCompact;
       tabs.forEach(function (t) {
-        t.setAttribute('aria-pressed', String(!isCollapsed && !isCompact && t.dataset.panel === activeTab));
+        t.setAttribute('aria-pressed', String(isExpanded && t.dataset.panel === activeTab));
       });
-      if (grip) {
-        var label = isCompact
-          ? 'Show all controls'
-          : (isCollapsed ? 'Minimize controls' : 'Hide panel');
-        grip.setAttribute('aria-label', label);
-        grip.setAttribute('title', label);
-        grip.setAttribute('aria-expanded', String(!isCompact));
+      if (expandBtn) {
+        expandBtn.hidden = isExpanded;
+        var upLabel = isCompact ? 'Show all controls' : 'Expand panels';
+        expandBtn.setAttribute('aria-label', upLabel);
+        expandBtn.setAttribute('title', upLabel);
+      }
+      if (collapseBtn) {
+        collapseBtn.hidden = isCompact;
+        var downLabel = isExpanded ? 'Hide panel' : 'Minimize controls';
+        collapseBtn.setAttribute('aria-label', downLabel);
+        collapseBtn.setAttribute('title', downLabel);
       }
     }
 
@@ -517,6 +524,28 @@
     function minimize() {
       sheet.classList.add('collapsed', 'compact');
       syncSheetChrome();
+    }
+    function stepUp() {
+      if (sheet.classList.contains('compact')) {
+        collapse();
+        return true;
+      }
+      if (sheet.classList.contains('collapsed')) {
+        expand();
+        return true;
+      }
+      return false;
+    }
+    function stepDown() {
+      if (!sheet.classList.contains('collapsed')) {
+        collapse();
+        return true;
+      }
+      if (!sheet.classList.contains('compact')) {
+        minimize();
+        return true;
+      }
+      return false;
     }
 
     if (desktopCompactBtn && transportBar) {
@@ -534,14 +563,29 @@
       var swiped = false;
       var swipeResetTimer = 0;
 
+      if (expandBtn) {
+        expandBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (swiped) { swiped = false; return; }
+          stepUp();
+        });
+      }
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (swiped) { swiped = false; return; }
+          stepDown();
+        });
+      }
+
+      // When only one direction is available (compact or expanded), tapping
+      // anywhere on the grip bar steps back toward the middle position.
       grip.addEventListener('click', function () {
         if (swiped) { swiped = false; return; }
         if (sheet.classList.contains('compact')) {
-          collapse();
-        } else if (sheet.classList.contains('collapsed')) {
-          minimize();
-        } else {
-          collapse();
+          stepUp();
+        } else if (!sheet.classList.contains('collapsed')) {
+          stepDown();
         }
       });
 
@@ -555,22 +599,10 @@
         if (startY == null) return;
         var dy = e.touches[0].clientY - startY;
         if (dy > 24) {
-          if (!sheet.classList.contains('collapsed')) {
-            collapse();
-            swiped = true;
-          } else if (!sheet.classList.contains('compact')) {
-            minimize();
-            swiped = true;
-          }
+          if (stepDown()) swiped = true;
           startY = null;
         } else if (dy < -24) {
-          if (sheet.classList.contains('compact')) {
-            collapse();
-            swiped = true;
-          } else if (sheet.classList.contains('collapsed')) {
-            expand();
-            swiped = true;
-          }
+          if (stepUp()) swiped = true;
           startY = null;
         }
       }, { passive: true });
