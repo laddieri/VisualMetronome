@@ -965,89 +965,62 @@ a.header-btn { text-decoration: none; }
     width: 100%;
     display: flex;
     flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 6px 14px 4px;
-    min-height: 34px;
+    align-items: stretch;
+    border-bottom: 1px solid var(--vm-border);
     user-select: none;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    flex-shrink: 0;
-    position: relative;
-  }
-
-  .sheet-grip-bar {
-    width: 36px;
-    height: 4px;
-    background: var(--vm-border-strong);
-    border-radius: 999px;
     flex-shrink: 0;
   }
 
   .sheet-grip-btn {
     appearance: none;
+    flex: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 56px;
-    height: 24px;
+    gap: 6px;
+    min-height: 36px;
     padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--vm-border);
-    background: var(--vm-bg-page);
-    color: var(--vm-fg-2);
+    border: none;
+    background: transparent;
+    color: var(--vm-fg-3);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     cursor: pointer;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition: background var(--vm-duration-fast) var(--vm-ease),
-                border-color var(--vm-duration-fast) var(--vm-ease),
-                color var(--vm-duration-fast) var(--vm-ease),
-                transform var(--vm-duration-fast) var(--vm-ease);
+                color var(--vm-duration-fast) var(--vm-ease);
   }
 
   .sheet-grip-btn[hidden] {
     display: none;
   }
 
+  .sheet-grip-btn--up:not([hidden]) + .sheet-grip-btn--down:not([hidden]) {
+    border-left: 1px solid var(--vm-border);
+  }
+
   .sheet-grip-btn:hover,
   .sheet-grip-btn:active {
-    border-color: var(--vm-accent);
     background: var(--vm-accent-soft);
     color: var(--vm-accent-text);
   }
 
-  .sheet-grip-btn:active {
-    transform: scale(0.95);
-  }
-
   .sheet-grip-btn:focus-visible {
     outline: none;
-    border-color: var(--vm-accent);
-    box-shadow: 0 0 0 2px var(--vm-indigo-focus);
+    box-shadow: inset 0 0 0 2px var(--vm-accent);
   }
 
-  /* In expanded or compact states only one direction is possible: center that arrow cleanly */
-  .sheet:not(.collapsed) .sheet-grip,
-  .sheet.compact .sheet-grip {
-    cursor: pointer;
-  }
-
-  .sheet:not(.collapsed) .sheet-grip-bar,
-  .sheet.compact .sheet-grip-bar {
-    display: none;
-  }
-
-  .sheet:not(.collapsed) .sheet-grip-btn,
   .sheet.compact .sheet-grip-btn {
-    min-width: 72px;
-  }
-
-  .sheet.compact .sheet-grip {
-    padding: 6px 14px 2px;
-    min-height: 30px;
+    min-height: 32px;
   }
 
   .sheet-transport {
-    padding: 4px 14px 8px;
+    padding: 8px 14px 8px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1309,7 +1282,7 @@ a.header-btn { text-decoration: none; }
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding: 4px 14px 12px;
+    padding: 8px 14px 12px;
   }
 
   .sheet.compact .transport-play {

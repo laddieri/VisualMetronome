@@ -486,9 +486,10 @@
     if (!sheet) return;
 
     var tabs = sheet.querySelectorAll('.sheet-tab');
-    var grip = sheet.querySelector('.sheet-grip');
     var expandBtn = document.getElementById('sheet-expand-btn');
     var collapseBtn = document.getElementById('sheet-collapse-btn');
+    var expandLabel = expandBtn && expandBtn.querySelector('.sheet-grip-label');
+    var collapseLabel = collapseBtn && collapseBtn.querySelector('.sheet-grip-label');
     var activeTab = tabs.length ? tabs[0].dataset.panel : null;
 
     function syncSheetChrome() {
@@ -500,15 +501,19 @@
       });
       if (expandBtn) {
         expandBtn.hidden = isExpanded;
-        var upLabel = isCompact ? 'Show all controls' : 'Expand panels';
-        expandBtn.setAttribute('aria-label', upLabel);
-        expandBtn.setAttribute('title', upLabel);
+        var upText = isCompact ? 'More controls' : 'Panels';
+        var upAria = isCompact ? 'Show all controls' : 'Expand panels';
+        if (expandLabel) expandLabel.textContent = upText;
+        expandBtn.setAttribute('aria-label', upAria);
+        expandBtn.setAttribute('title', upAria);
       }
       if (collapseBtn) {
         collapseBtn.hidden = isCompact;
-        var downLabel = isExpanded ? 'Hide panel' : 'Minimize controls';
-        collapseBtn.setAttribute('aria-label', downLabel);
-        collapseBtn.setAttribute('title', downLabel);
+        var downText = isExpanded ? 'Close panel' : 'Minimize';
+        var downAria = isExpanded ? 'Hide panel' : 'Minimize controls';
+        if (collapseLabel) collapseLabel.textContent = downText;
+        collapseBtn.setAttribute('aria-label', downAria);
+        collapseBtn.setAttribute('title', downAria);
       }
     }
 
@@ -528,24 +533,16 @@
     function stepUp() {
       if (sheet.classList.contains('compact')) {
         collapse();
-        return true;
-      }
-      if (sheet.classList.contains('collapsed')) {
+      } else if (sheet.classList.contains('collapsed')) {
         expand();
-        return true;
       }
-      return false;
     }
     function stepDown() {
       if (!sheet.classList.contains('collapsed')) {
         collapse();
-        return true;
-      }
-      if (!sheet.classList.contains('compact')) {
+      } else if (!sheet.classList.contains('compact')) {
         minimize();
-        return true;
       }
-      return false;
     }
 
     if (desktopCompactBtn && transportBar) {
@@ -558,64 +555,8 @@
       });
     }
 
-    if (grip) {
-      var startY = null;
-      var swiped = false;
-      var swipeResetTimer = 0;
-
-      if (expandBtn) {
-        expandBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (swiped) { swiped = false; return; }
-          stepUp();
-        });
-      }
-      if (collapseBtn) {
-        collapseBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (swiped) { swiped = false; return; }
-          stepDown();
-        });
-      }
-
-      // When only one direction is available (compact or expanded), tapping
-      // anywhere on the grip bar steps back toward the middle position.
-      grip.addEventListener('click', function () {
-        if (swiped) { swiped = false; return; }
-        if (sheet.classList.contains('compact')) {
-          stepUp();
-        } else if (!sheet.classList.contains('collapsed')) {
-          stepDown();
-        }
-      });
-
-      // Swipe down on the grip to step down (expanded -> collapsed -> compact);
-      // swipe up to step back up (compact -> collapsed -> expanded).
-      grip.addEventListener('touchstart', function (e) {
-        startY = e.touches[0].clientY;
-        swiped = false;
-      }, { passive: true });
-      grip.addEventListener('touchmove', function (e) {
-        if (startY == null) return;
-        var dy = e.touches[0].clientY - startY;
-        if (dy > 24) {
-          if (stepDown()) swiped = true;
-          startY = null;
-        } else if (dy < -24) {
-          if (stepUp()) swiped = true;
-          startY = null;
-        }
-      }, { passive: true });
-      var endTouch = function () {
-        startY = null;
-        if (swiped) {
-          clearTimeout(swipeResetTimer);
-          swipeResetTimer = setTimeout(function () { swiped = false; }, 350);
-        }
-      };
-      grip.addEventListener('touchend', endTouch, { passive: true });
-      grip.addEventListener('touchcancel', endTouch, { passive: true });
-    }
+    if (expandBtn) expandBtn.addEventListener('click', stepUp);
+    if (collapseBtn) collapseBtn.addEventListener('click', stepDown);
 
     // Tabs
     function showTab(name) {
