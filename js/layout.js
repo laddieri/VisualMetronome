@@ -478,57 +478,117 @@
     });
   }
 
-  // ───── Bottom sheet ────────────────────────────────────────────────────
+  // ───── Bottom sheet & compact transport ────────────────────────────────
   function initSheet() {
     var sheet = document.getElementById('mobile-sheet');
+    var transportBar = document.getElementById('transport-bar');
+    var desktopCompactBtn = document.getElementById('transport-compact-btn');
     if (!sheet) return;
 
     var tabs = sheet.querySelectorAll('.sheet-tab');
+    var grip = sheet.querySelector('.sheet-grip');
     var activeTab = tabs.length ? tabs[0].dataset.panel : null;
 
-    function syncTabPressed() {
+    function syncSheetChrome() {
       var isCollapsed = sheet.classList.contains('collapsed');
+      var isCompact = sheet.classList.contains('compact');
       tabs.forEach(function (t) {
-        t.setAttribute('aria-pressed', String(!isCollapsed && t.dataset.panel === activeTab));
+        t.setAttribute('aria-pressed', String(!isCollapsed && !isCompact && t.dataset.panel === activeTab));
       });
+      if (grip) {
+        var label = isCompact
+          ? 'Show all controls'
+          : (isCollapsed ? 'Minimize controls' : 'Hide panel');
+        grip.setAttribute('aria-label', label);
+        grip.setAttribute('title', label);
+        grip.setAttribute('aria-expanded', String(!isCompact));
+      }
     }
 
     function expand() {
-      sheet.classList.remove('collapsed');
-      syncTabPressed();
+      sheet.classList.remove('collapsed', 'compact');
+      syncSheetChrome();
     }
     function collapse() {
       sheet.classList.add('collapsed');
-      syncTabPressed();
+      sheet.classList.remove('compact');
+      syncSheetChrome();
+    }
+    function minimize() {
+      sheet.classList.add('collapsed', 'compact');
+      syncSheetChrome();
     }
 
-    var grip = sheet.querySelector('.sheet-grip');
+    if (desktopCompactBtn && transportBar) {
+      desktopCompactBtn.addEventListener('click', function () {
+        var isCompact = transportBar.classList.toggle('compact');
+        var label = isCompact ? 'Show all controls' : 'Minimize controls';
+        desktopCompactBtn.setAttribute('aria-pressed', String(isCompact));
+        desktopCompactBtn.setAttribute('aria-label', label);
+        desktopCompactBtn.setAttribute('title', label);
+      });
+    }
+
     if (grip) {
+      var startY = null;
+      var swiped = false;
+      var swipeResetTimer = 0;
+
       grip.addEventListener('click', function () {
-        if (sheet.classList.contains('collapsed')) expand(); else collapse();
+        if (swiped) { swiped = false; return; }
+        if (sheet.classList.contains('compact')) {
+          collapse();
+        } else if (sheet.classList.contains('collapsed')) {
+          minimize();
+        } else {
+          collapse();
+        }
       });
 
-      // Drag-to-dismiss: if the user is expanded and drags the grip down by
-      // 24px or more, collapse the sheet. We don't drive the expand direction
-      // here — the click handler covers tap-to-expand and feels more reliable.
-      var startY = null;
+      // Swipe down on the grip to step down (expanded -> collapsed -> compact);
+      // swipe up to step back up (compact -> collapsed -> expanded).
       grip.addEventListener('touchstart', function (e) {
-        if (sheet.classList.contains('collapsed')) return;
         startY = e.touches[0].clientY;
+        swiped = false;
       }, { passive: true });
       grip.addEventListener('touchmove', function (e) {
         if (startY == null) return;
         var dy = e.touches[0].clientY - startY;
-        if (dy > 24) { collapse(); startY = null; }
+        if (dy > 24) {
+          if (!sheet.classList.contains('collapsed')) {
+            collapse();
+            swiped = true;
+          } else if (!sheet.classList.contains('compact')) {
+            minimize();
+            swiped = true;
+          }
+          startY = null;
+        } else if (dy < -24) {
+          if (sheet.classList.contains('compact')) {
+            collapse();
+            swiped = true;
+          } else if (sheet.classList.contains('collapsed')) {
+            expand();
+            swiped = true;
+          }
+          startY = null;
+        }
       }, { passive: true });
-      grip.addEventListener('touchend', function () { startY = null; });
-      grip.addEventListener('touchcancel', function () { startY = null; });
+      var endTouch = function () {
+        startY = null;
+        if (swiped) {
+          clearTimeout(swipeResetTimer);
+          swipeResetTimer = setTimeout(function () { swiped = false; }, 350);
+        }
+      };
+      grip.addEventListener('touchend', endTouch, { passive: true });
+      grip.addEventListener('touchcancel', endTouch, { passive: true });
     }
 
     // Tabs
     function showTab(name) {
       activeTab = name;
-      syncTabPressed();
+      syncSheetChrome();
       var mobileHost = document.getElementById('panel-host-mobile');
       var panels = mobileHost ? mobileHost.querySelectorAll('.panel') : [];
       panels.forEach(function (p) { p.classList.toggle('is-open', p.dataset.panel === name); });
@@ -549,6 +609,8 @@
         if (!sheet.classList.contains('collapsed')) collapse();
       });
     });
+
+    syncSheetChrome();
 
     // Sync DOM: on small screens, move the panel content into the
     // mobile host; on larger screens, into the desktop host. We do this
