@@ -238,17 +238,14 @@
             <div class="tempo-controls">
               <div class="tempo-header">
                 <label class="control-label" for="tempo-slider">Tempo</label>
-                <div class="tempo-preset-group">
+              </div>
+              <div class="tempo-slider-row">
+                <div class="tempo-range-group">
+                  <input type="range" id="tempo-slider" class="tempo-range" min="30" max="300" value="96" step="1">
                   <select id="tempo-marking" class="tempo-marking-dropdown" aria-label="Tempo preset">
                     <option value="">Preset...</option>
                   </select>
-                  <button id="tempo-presets-edit-btn" type="button" class="tempo-presets-edit-btn" title="Edit presets" aria-label="Edit tempo presets">
-                    <svg class="vm-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                  </button>
                 </div>
-              </div>
-              <div class="tempo-slider-row">
-                <input type="range" id="tempo-slider" class="tempo-range" min="30" max="300" value="96" step="1">
                 <div class="bpm-stepper">
                   <button type="button" class="bpm-step-btn" data-step="-1" aria-label="Decrease tempo by 1 BPM" title="−1 BPM (hold to repeat, Shift+click for −5)">&minus;</button>
                   <div class="bpm-display">
