@@ -868,10 +868,10 @@ a.header-btn { text-decoration: none; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 0 12px;
-    height: 36px;
-    min-height: 36px;
+    gap: 2px;
+    padding: 2px 12px 0;
+    height: 28px;
+    min-height: 28px;
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -881,8 +881,8 @@ a.header-btn { text-decoration: none; }
 
   .sheet-grip::before {
     content: '';
-    width: 44px;
-    height: 5px;
+    width: 40px;
+    height: 4px;
     background: var(--vm-border-strong);
     border-radius: 999px;
     transition: background var(--vm-duration-fast) var(--vm-ease);
@@ -895,7 +895,7 @@ a.header-btn { text-decoration: none; }
 
   .sheet-grip::after {
     content: '⌃';
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     line-height: 1;
     color: var(--vm-fg-4);
     transform: scaleY(-1);
@@ -907,17 +907,50 @@ a.header-btn { text-decoration: none; }
   }
 
   .sheet-transport {
-    padding: 6px 14px 10px;
+    padding: 4px 14px 8px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
+  /* Row 1: Full-width Play + Count-in cluster */
   .sheet-transport .transport-play {
-    justify-content: center;
+    width: 100%;
+    justify-content: stretch;
   }
 
+  .sheet-transport .play-button-group {
+    width: 100%;
+  }
+
+  .sheet-transport #play-buttons-container {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .sheet-transport #play-btn {
+    flex: 1.8;
+    width: auto;
+    height: 44px;
+    gap: 7px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .sheet-transport .play-btn-label {
+    display: inline;
+  }
+
+  .sheet-transport #count-in-1-play-btn,
+  .sheet-transport #count-in-play-btn {
+    flex: 1;
+    width: auto;
+    height: 44px;
+  }
+
+  /* Row 2: Tempo header + balanced BPM/Tap + full-width slider */
   .sheet-transport #sheet-tempo-slot {
     display: block;
     width: 100%;
@@ -933,9 +966,37 @@ a.header-btn { text-decoration: none; }
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    min-height: 30px;
   }
 
-  /* Mobile full-width tempo slider: BPM stepper + Tap on row 1, slider spans full width below */
+  .sheet-transport .tempo-header .control-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: var(--vm-fg-3);
+  }
+
+  .sheet-transport .tempo-preset-group {
+    gap: 6px;
+  }
+
+  .sheet-transport .tempo-marking-dropdown {
+    width: auto;
+    min-width: 120px;
+    max-width: 175px;
+    height: 30px;
+    padding: 0 24px 0 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  .sheet-transport .tempo-presets-edit-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  /* Mobile tempo controls: balanced BPM pill + wide Tap pad on row 1, slider with breathing room below */
   .sheet-transport .tempo-slider-row {
     display: flex;
     flex-wrap: wrap;
@@ -945,7 +1006,9 @@ a.header-btn { text-decoration: none; }
 
   .sheet-transport .bpm-stepper {
     order: 1;
-    flex: 1;
+    flex: 1.4;
+    min-width: 172px;
+    max-width: 224px;
     height: 42px;
     justify-content: space-between;
   }
@@ -956,22 +1019,24 @@ a.header-btn { text-decoration: none; }
 
   .sheet-transport .tap-tempo-btn {
     order: 1;
+    flex: 1;
     height: 42px;
-    padding: 0 18px;
+    padding: 0 12px;
   }
 
   .sheet-transport .tempo-range {
     order: 2;
     flex: 1 0 100%;
     width: 100%;
-    margin: 4px 0 2px;
+    margin: 10px 0 6px;
   }
 
+  /* Row 3: Aligned, proportional Animation / Beats / Beat selects */
   .sheet-transport .transport-meta {
     display: flex;
+    align-items: stretch;
     gap: 8px;
     width: 100%;
-    justify-content: center;
   }
 
   .sheet-transport .meta-group {
@@ -979,11 +1044,25 @@ a.header-btn { text-decoration: none; }
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    min-width: 72px;
+    min-width: 0;
+  }
+
+  .sheet-transport .meta-group > select {
+    margin: 0;
   }
 
   .sheet-transport .meta-group--anim {
-    flex: 1;
+    flex: 1.35;
+    min-width: 0;
+  }
+
+  .sheet-transport #tr-beats-group {
+    flex: 0 0 60px;
+    min-width: 60px;
+  }
+
+  .sheet-transport #tr-beat-note-group {
+    flex: 1.15;
     min-width: 0;
   }
 
@@ -1008,11 +1087,11 @@ a.header-btn { text-decoration: none; }
     line-height: 1.2;
   }
 
-  .sheet-transport select {
+  .sheet-transport .transport-meta select {
     width: 100%;
     height: 38px;
-    padding: 0 26px 0 10px;
-    font-size: 0.85rem;
+    padding: 0 24px 0 10px;
+    font-size: 0.84rem;
     font-weight: 500;
     background-color: var(--vm-bg-page);
     color: var(--vm-fg-1);
@@ -1030,6 +1109,7 @@ a.header-btn { text-decoration: none; }
     display: flex;
     gap: 4px;
     padding: 0 12px;
+    border-top: 1px solid var(--vm-border);
     border-bottom: 1px solid var(--vm-border);
     flex-shrink: 0;
   }
@@ -1044,7 +1124,7 @@ a.header-btn { text-decoration: none; }
     font-family: inherit;
     font-size: 0.78rem;
     font-weight: 600;
-    padding: 10px 4px;
+    padding: 8px 4px;
     cursor: pointer;
     display: flex;
     align-items: center;
