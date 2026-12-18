@@ -331,18 +331,22 @@ function applyRemoteCommand(msg) {
 
     case 'setAnimation': {
       var val = msg.value;
-      if (['circle', 'conductor', 'conductor3d', 'score'].indexOf(val) === -1) break;
-      state.animalType = val;
+      if (['circle', 'conductor', 'conductor3d', 'pendulum', 'hands', 'score'].indexOf(val) === -1) break;
       var selector = document.getElementById('animal-selector');
-      if (selector) selector.value = val;
-      updateColorPickerVisibility();
-      createAnimals();
-      _sync3DConductor();
-      _syncWebGPUCanvas();
-      _syncNotationDisplay();
-      _syncAnimSize();
-      _syncPracticeRow();
-      sendStateUpdate();
+      if (selector) {
+        selector.value = val;
+        selector.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        state.animalType = val;
+        updateColorPickerVisibility();
+        createAnimals();
+        _sync3DConductor();
+        _syncWebGPUCanvas();
+        _syncNotationDisplay();
+        _syncAnimSize();
+        _syncPracticeRow();
+        sendStateUpdate();
+      }
       break;
     }
 

@@ -134,19 +134,21 @@ const animation = (page) => page.evaluate(async () => {
   return state.animalType;
 });
 
-test('Score is not offered as an animation; Custom rhythm shows it', async ({ page, errors }) => {
+test('Rhythm is offered in the Animation menu and activates Custom rhythm', async ({ page, errors }) => {
   await openApp(page);
   const visibleOptions = await page.locator('#animal-selector option:not([hidden])').evaluateAll(
-    (opts) => opts.map((o) => o.value));
-  expect(visibleOptions).not.toContain('score');
+    (opts) => opts.map((o) => ({ value: o.value, label: o.textContent.trim() })));
+  expect(visibleOptions).toContainEqual({ value: 'score', label: 'Rhythm' });
 
   await setControl(page, 'animal-selector', 'pendulum');
-  await openPractice(page);
-  await page.locator('#custom-rhythm-btn').click();
+  await setControl(page, 'animal-selector', 'score');
   expect(await animation(page)).toBe('score');
+  expect(await activeModes(page)).toEqual({ ...NONE, customRhythm: true });
   await expect(page.locator('#notation-display-wrapper')).toBeVisible();
+  await expect(page.locator('#mode-badge')).toContainText('Custom rhythm');
 
   // Leaving custom rhythm puts the previous animation back
+  await openPractice(page);
   await page.locator('#steady-beat-btn').click();
   expect(await activeModes(page)).toEqual(NONE);
   expect(await animation(page)).toBe('pendulum');

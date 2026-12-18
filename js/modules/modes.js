@@ -12,9 +12,9 @@ import { state } from './state.js';
 // Each mode's editor (formerly a popup) sits in the Practice panel right
 // under its card (moved there by layout.js); only one is open at a time.
 //
-// The score is custom rhythm's view: choosing Custom rhythm shows it, and
-// the Animation menu no longer lists it. Leaving custom rhythm puts back the
-// animation that was showing before.
+// The score is custom rhythm's view: choosing Rhythm in the Animation menu
+// (or Custom rhythm in Practice) shows it, and leaving custom rhythm puts back
+// the animation that was showing before.
 
 var MODES = [
   { id: 'two-measure',      flag: 'twoMeasurePatternEnabled', checkbox: 'tmp-enabled',
