@@ -11,7 +11,7 @@ import {
   getAnimationProgress, getCanvasSize, getFullscreenCanvasSize, getVerticalY, initFullscreenListeners,
 } from './stage.js';
 import {
-  applyBPM, loadTempoPresets, populateTempoMarkingDropdown, renderTempoPresetsList, saveTempoPresets, syncTempoMarkingDropdown,
+  TEMPO_PRESETS_EDIT_VALUE, applyBPM, loadTempoPresets, populateTempoMarkingDropdown, renderTempoPresetsList, saveTempoPresets, syncTempoMarkingDropdown,
 } from './tempo.js';
 import { _syncAnimSize } from './transport.js';
 import { _sync3DConductor, _syncNotationDisplay, _syncPracticeRow, updateColorPickerVisibility } from './view-sync.js';
@@ -113,24 +113,22 @@ function setup() {
   loadTempoPresets();
   populateTempoMarkingDropdown(false);
 
-  // Tempo marking dropdown - sets BPM and keeps the selection visible
-  document.querySelector('#tempo-marking').addEventListener('change', e => {
-    const bpm = parseInt(e.target.value);
-    if (bpm) applyBPM(bpm);
-  });
-
   // Tempo presets edit modal
-  var tempoPresetsModal   = document.getElementById('tempo-presets-modal');
-  var tempoPresetsEditBtn = document.getElementById('tempo-presets-edit-btn');
+  var tempoPresetsModal    = document.getElementById('tempo-presets-modal');
   var tempoPresetsCloseBtn = document.getElementById('tempo-presets-close-btn');
   var tempoPresetsResetBtn = document.getElementById('tempo-presets-reset-btn');
 
-  if (tempoPresetsEditBtn) {
-    tempoPresetsEditBtn.addEventListener('click', function() {
+  // Tempo marking dropdown - sets BPM, or opens the presets editor
+  document.querySelector('#tempo-marking').addEventListener('change', e => {
+    if (e.target.value === TEMPO_PRESETS_EDIT_VALUE) {
+      syncTempoMarkingDropdown();
       renderTempoPresetsList();
-      tempoPresetsModal.classList.remove('hidden');
-    });
-  }
+      if (tempoPresetsModal) tempoPresetsModal.classList.remove('hidden');
+      return;
+    }
+    const bpm = parseInt(e.target.value, 10);
+    if (bpm) applyBPM(bpm);
+  });
   if (tempoPresetsCloseBtn) {
     tempoPresetsCloseBtn.addEventListener('click', function() {
       tempoPresetsModal.classList.add('hidden');

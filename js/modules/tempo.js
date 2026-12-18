@@ -8,6 +8,7 @@ import { tmpCalcM2BPM } from './two-measure.js';
 
 // Tempo presets
 var TEMPO_PRESETS_KEY = 'vm.tempoPresets';
+export var TEMPO_PRESETS_EDIT_VALUE = '__edit__';
 
 // ── Tempo preset helpers ──────────────────────────────────────────────────
 
@@ -37,15 +38,25 @@ export function populateTempoMarkingDropdown(preserveValue) {
     opt.textContent = p.name + ' — ' + p.bpm + ' bpm';
     sel.appendChild(opt);
   });
-  sel.value = cur;
+  var sep = document.createElement('option');
+  sep.disabled = true;
+  sep.textContent = '──────────';
+  sel.appendChild(sep);
+  var editOpt = document.createElement('option');
+  editOpt.value = TEMPO_PRESETS_EDIT_VALUE;
+  editOpt.textContent = 'Edit presets...';
+  sel.appendChild(editOpt);
+  sel.value = (cur && cur !== TEMPO_PRESETS_EDIT_VALUE) ? cur : '';
 }
 
 export function syncTempoMarkingDropdown() {
   var sel = document.getElementById('tempo-marking');
   if (!sel) return;
   for (var i = 1; i < sel.options.length; i++) {
-    if (parseInt(sel.options[i].value) === state.cachedBPM) {
-      sel.value = sel.options[i].value;
+    var opt = sel.options[i];
+    if (opt.disabled || opt.value === TEMPO_PRESETS_EDIT_VALUE) continue;
+    if (parseInt(opt.value, 10) === state.cachedBPM) {
+      sel.value = opt.value;
       return;
     }
   }
@@ -283,6 +294,7 @@ function setupWheelNudge(el) {
   if (!el) return;
   var accum = 0;
   el.addEventListener('wheel', function(e) {
+    if (e.target && e.target.closest && e.target.closest('select')) return;
     e.preventDefault();
     var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
     accum += dy;

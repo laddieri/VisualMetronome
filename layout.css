@@ -702,9 +702,19 @@ a.header-btn { text-decoration: none; }
   text-transform: uppercase;
 }
 
+.transport-tempo .tempo-range-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .transport-tempo .tempo-marking-dropdown {
-  flex-shrink: 0;
-  max-width: 200px;
+  flex: 0 0 auto;
+  width: 132px;
+  max-width: 140px;
+  height: 36px;
 }
 
 .transport-tempo .tempo-slider-row {
@@ -716,7 +726,7 @@ a.header-btn { text-decoration: none; }
 
 .transport-tempo .tempo-range {
   flex: 1;
-  min-width: 90px;
+  min-width: 80px;
 }
 
 .transport-meta {
@@ -950,7 +960,7 @@ a.header-btn { text-decoration: none; }
     height: 44px;
   }
 
-  /* Row 2: Tempo header + balanced BPM/Tap + full-width slider */
+  /* Row 2: Balanced BPM/Tap + shorter slider with Presets dropdown on the same row */
   .sheet-transport #sheet-tempo-slot {
     display: block;
     width: 100%;
@@ -958,45 +968,14 @@ a.header-btn { text-decoration: none; }
 
   .sheet-transport .tempo-controls {
     width: 100%;
-    gap: 6px;
+    gap: 0;
   }
 
   .sheet-transport .tempo-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 30px;
+    display: none;
   }
 
-  .sheet-transport .tempo-header .control-label {
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    color: var(--vm-fg-3);
-  }
-
-  .sheet-transport .tempo-preset-group {
-    gap: 6px;
-  }
-
-  .sheet-transport .tempo-marking-dropdown {
-    width: auto;
-    min-width: 120px;
-    max-width: 175px;
-    height: 30px;
-    padding: 0 24px 0 10px;
-    font-size: 0.78rem;
-    border-radius: 8px;
-  }
-
-  .sheet-transport .tempo-presets-edit-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-  }
-
-  /* Mobile tempo controls: balanced BPM pill + wide Tap pad on row 1, slider with breathing room below */
+  /* Mobile tempo controls: balanced BPM pill + wide Tap pad on row 1, slider + presets on row 2 */
   .sheet-transport .tempo-slider-row {
     display: flex;
     flex-wrap: wrap;
@@ -1024,11 +1003,31 @@ a.header-btn { text-decoration: none; }
     padding: 0 12px;
   }
 
-  .sheet-transport .tempo-range {
+  .sheet-transport .tempo-range-group {
     order: 2;
     flex: 1 0 100%;
-    width: 100%;
-    margin: 10px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    margin: 2px 0;
+  }
+
+  .sheet-transport .tempo-range {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+  }
+
+  .sheet-transport .tempo-marking-dropdown {
+    flex: 0 0 auto;
+    width: 126px;
+    max-width: 136px;
+    height: 34px;
+    padding: 0 24px 0 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
   }
 
   /* Row 3: Aligned, proportional Animation / Beats / Beat selects */

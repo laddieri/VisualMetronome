@@ -453,28 +453,34 @@ main {
   gap: 8px;
 }
 
-.tempo-preset-group {
-  display: inline-flex;
+.tempo-range-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .tempo-marking-dropdown {
-  height: 26px;
-  padding: 0 22px 0 8px;
-  font-size: 0.74rem;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 24px 0 10px;
+  font-size: 0.78rem;
   font-weight: 500;
   font-family: var(--vm-font-sans);
   color: var(--vm-fg-2);
   background-color: var(--vm-bg-page);
   border: 1px solid var(--vm-border);
-  border-radius: 7px;
+  border-radius: 9px;
   cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 7px center;
+  background-position: right 8px center;
 }
 
 .tempo-marking-dropdown:hover {
@@ -483,34 +489,6 @@ main {
 }
 
 .tempo-marking-dropdown:focus {
-  outline: none;
-  border-color: var(--vm-accent);
-  box-shadow: 0 0 0 2px var(--vm-indigo-focus);
-}
-
-.tempo-presets-edit-btn {
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--vm-bg-page);
-  color: var(--vm-fg-3);
-  border: 1px solid var(--vm-border);
-  border-radius: 7px;
-  padding: 0;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-
-.tempo-presets-edit-btn:hover {
-  border-color: var(--vm-accent);
-  background: var(--vm-accent-soft);
-  color: var(--vm-accent-text);
-}
-
-.tempo-presets-edit-btn:focus-visible {
   outline: none;
   border-color: var(--vm-accent);
   box-shadow: 0 0 0 2px var(--vm-indigo-focus);
