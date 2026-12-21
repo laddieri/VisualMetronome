@@ -1,6 +1,9 @@
 import { state } from './state.js';
 import { getAnimalX, getAnimationProgress } from './stage.js';
 import { drawScene } from '../kids-scenes.js';
+import {
+  beatClock, buildPath, drift, elbowPosition, PoseBlend, positionAt, tempoScale, velocityAt,
+} from './conducting-motion.js';
 
 
 class Circle {
@@ -248,27 +251,17 @@ class Selfie {
 
 class Conductor {
   constructor(direction) {
-    this.direction = direction; // 1 = right hand, -1 = left hand
+    this.direction = direction; // 1 = screen right (his left hand), -1 = screen left (his right, baton)
     this.x = direction === 1 ? 450 : 190;
-    this.y = 200;
-    this.handSize = 32;
-
-    // Baton tip physics (only used by the hand holding the baton, direction === -1).
-    // The tip is simulated as a point with its own velocity, pulled toward its
-    // rest position by a spring. As the hand moves, the tip lags behind, and
-    // when the hand stops sharply at the ictus the tip wobbles briefly.
-    this.batonTipX = null;
-    this.batonTipY = null;
-    this.batonTipVX = 0;
-    this.batonTipVY = 0;
+    this.y = 385;
+    this.velY = 0;              // px/s, positive = falling
+    this.scale = null;          // stroke size, eased when the tempo changes
+    this.lastFrame = 0;
+    this.blend = new PoseBlend();
   }
 
-  // Conducting patterns using Bezier curves for realistic motion.
-  // Each beat is defined by an ictus point (the precise beat location) and a
-  // control point (the rebound peak after the beat). The hand follows a quadratic
-  // Bezier curve: ictus → rebound peak → next ictus, with ease-in timing so the
-  // hand lingers at the rebound and accelerates into each ictus — just like a
-  // real conductor's baton.
+  // Each beat has an ictus (where the beat lands) and a control point that the
+  // rebound bends toward; conducting-motion.js turns them into the hand path.
   //
   // Standard conducting patterns (right hand, viewer's perspective):
   //   2-beat: Down, Up                     (J-arc)
@@ -337,80 +330,55 @@ class Conductor {
     return pts;
   }
 
-  getPattern() {
-    const rightPattern = this.getRightHandPattern();
-    if (this.direction === 1) return rightPattern;
-    // Mirror x around canvas center (320) for left hand
-    return rightPattern.map(({ ictus, control }) => ({
-      ictus:   [640 - ictus[0],   ictus[1]],
-      control: [640 - control[0], control[1]]
-    }));
-  }
-
-  getConductorPosition() {
-    const pattern = this.getPattern();
-    const n = pattern.length;
-    if (n === 0) return [this.x, this.y];
-
-    // When stopped, rest at a comfortable preparatory position — hands at
-    // moderate height, not as high as the rebound peak during active conducting.
-    if (Tone.Transport.state !== 'started' || state.lastBeatTime <= 0) {
-      const lastCtrl = pattern[n - 1].control;
-      const lastIctus = pattern[n - 1].ictus;
-      // Rest halfway between the last ictus and its rebound peak
-      return [(lastCtrl[0] + lastIctus[0]) / 2, (lastCtrl[1] + lastIctus[1]) / 2];
-    }
-
-    // Compute progress and segment selection independently of getAnimationProgress()
-    // so we can handle the Bluetooth delay window correctly for Bezier animation.
-    // During the delay window, animBeat has already incremented but the audio hasn't
-    // reached the speaker yet — we must keep the previous segment so the hand
-    // arrives at the ictus exactly when the sound plays (not when it fires).
-    const beatDuration = state.secondsPerBeat || (60 / (Tone.Transport.bpm.value || 96));
-    const timeSinceLastBeat = Tone.now() - state.lastBeatTime - (state.bluetoothDelay / 1000);
-
-    let progress, effectiveAnimBeat;
-    if (timeSinceLastBeat < 0) {
-      // Bluetooth delay window: continue on the previous segment.
-      progress = (timeSinceLastBeat + beatDuration) / beatDuration;
-      if (progress < 0) progress = 0;
-      effectiveAnimBeat = state.animBeat - 1;
-    } else {
-      progress = Math.min(timeSinceLastBeat / beatDuration, 1);
-      effectiveAnimBeat = state.animBeat;
-    }
-
-    const lastFiredBeatIndex = (effectiveAnimBeat - 1 + state.beatsPerMeasure) % state.beatsPerMeasure;
-    const fromIdx = lastFiredBeatIndex % n;
-    const toIdx = (fromIdx + 1) % n;
-
-    // Bezier endpoints: current ictus → rebound peak → next ictus
-    const p0 = pattern[fromIdx].ictus;
-    const p1 = pattern[fromIdx].control;
-    const p2 = pattern[toIdx].ictus;
-
-    // Ease-in timing: hand lingers at rebound peak, accelerates into the ictus.
-    // Stronger ease for the large preparatory rebound (last beat → downbeat)
-    // so the conductor visibly "hangs" at the top before sweeping down.
-    const easePower = fromIdx === n - 1 ? 2.2 : 1.6;
-    const t = Math.pow(progress, easePower);
-
-    // Quadratic Bezier: B(t) = (1-t)²P0 + 2(1-t)tP1 + t²P2
-    const mt = 1 - t;
-    return [
-      mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0],
-      mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1]
-    ];
+  // Stroke path at the current size. The baton hand leads; his left hand makes
+  // the same figure smaller, so the two don't look like mirror-image machinery.
+  getPath(seconds) {
+    const sizes = this.direction === -1 ? [0.95, 1.1] : [0.7, 0.68];
+    const vary = 1 + 0.05 * drift(seconds, this.direction);
+    const place = ([x, y]) => {
+      const px = 460 + (x - 460) * sizes[0] * this.scale * vary;
+      const py = 430 + (y - 430) * sizes[1] * this.scale * vary;
+      return [this.direction === 1 ? px : 640 - px, py];
+    };
+    const pattern = this.getRightHandPattern()
+      .map(({ ictus, control }) => ({ ictus: place(ictus), rebound: place(control) }));
+    return buildPath(pattern, { up: -1, minBounce: 34 * this.scale });
   }
 
   pigmove() {
-    const [x, y] = this.getConductorPosition();
-    this.x = x;
-    this.y = y;
+    const seconds = performance.now() / 1000;
+    const dt = Math.min(0.05, Math.max(0, seconds - this.lastFrame));
+    this.lastFrame = seconds;
+
+    const targetScale = tempoScale(state.cachedBPM || 96);
+    if (this.scale === null) this.scale = targetScale;
+    this.scale += (targetScale - this.scale) * (1 - Math.exp(-dt / 0.3));
+
+    const playing = Tone.Transport.state === 'started' && state.lastBeatTime > 0;
+    let target, velY = 0;
+    if (playing) {
+      const beatSeconds = state.secondsPerBeat || (60 / (Tone.Transport.bpm.value || 96));
+      const { index, progress } = beatClock({
+        now: Tone.now(),
+        lastBeatTime: state.lastBeatTime,
+        delay: state.bluetoothDelay / 1000,
+        beatSeconds,
+        animBeat: state.animBeat,
+        beats: state.beatsPerMeasure
+      });
+      const path = this.getPath(seconds);
+      target = positionAt(path, index + progress, beatSeconds);
+      velY = velocityAt(path, index + progress, beatSeconds)[1];
+    } else {
+      // Ready position: hands relaxed in front of the waist, barely moving.
+      target = [320 + this.direction * 118, 385 + 2.5 * drift(seconds * 1.6, this.direction)];
+    }
+    [this.x, this.y] = this.blend.update(target, playing ? state.beatsPerMeasure : 0, dt);
+    this.velY = velY * (1 - this.blend.left);
   }
 
   display() {
-    // Silhouette geometry — shared with arm anchor so arms connect to the shoulders
+    // Silhouette geometry — shared with the arms so they connect to the shoulders
     const headX = 320;
     const headY = 144;
     const headDiam = 259;
@@ -418,33 +386,29 @@ class Conductor {
     const neckTop = headY + headDiam / 2 - 10;
     const torsoTop = neckTop + 30;
     const shoulderW = 200;
-
-    // Arm originates from the outer shoulder edge of the silhouette torso
-    const shoulderX = this.direction === 1 ? headX + shoulderW / 2 : headX - shoulderW / 2;
-    const shoulderY = torsoTop;
+    // Light figure in dark mode so it's visible against the dark canvas
+    const onDark = window.vmCanvasBg === '#1e293b';
 
     // Draw silhouette and head — once only from the direction===1 instance
     if (this.direction === 1) {
-      // Body silhouette — light in dark mode so it's visible against the dark canvas
-      const silhouetteIsDark = window.vmCanvasBg === '#1e293b';
       push();
       noStroke();
-      if (silhouetteIsDark) {
-        fill(200, 215, 230, 160);
-      } else {
-        fill(0, 0, 0, 60);
-      }
+      if (onDark) fill(134, 146, 161); else fill(172, 176, 184);
 
       ellipse(headX, headY, headDiam, headDiam);
       rect(headX - neckW / 2, neckTop, neckW, 35);
 
       const torsoBot = 465;
       const waistW = 130;
+      const r = 26; // rounded shoulders
       beginShape();
-      vertex(headX - shoulderW / 2, torsoTop);
-      vertex(headX + shoulderW / 2, torsoTop);
+      vertex(headX - shoulderW / 2 + r, torsoTop);
+      vertex(headX + shoulderW / 2 - r, torsoTop);
+      quadraticVertex(headX + shoulderW / 2, torsoTop, headX + shoulderW / 2 - 4, torsoTop + r);
       vertex(headX + waistW / 2, torsoBot);
       vertex(headX - waistW / 2, torsoBot);
+      vertex(headX - shoulderW / 2 + 4, torsoTop + r);
+      quadraticVertex(headX - shoulderW / 2, torsoTop, headX - shoulderW / 2 + r, torsoTop);
       endShape(CLOSE);
 
       pop();
@@ -471,61 +435,64 @@ class Conductor {
       }
     }
 
-    if (state.conductorSelfieImage) {
-      // Draw arm from silhouette shoulder to hand
-      stroke(180, 130, 80);
-      strokeWeight(6);
-      line(shoulderX, shoulderY, this.x, this.y);
-    }
+    this.drawArm(headX + this.direction * (shoulderW / 2 - 14), torsoTop + 17, onDark);
+  }
 
-    // Conductor's right hand (direction === -1, left side of canvas from viewer) holds the baton.
-    // The tip lags the hand during acceleration and wobbles slightly at the ictus,
-    // modeled as a point with its own momentum held to the hand by a spring.
+  // Sleeve, cuff, hand and (his right hand only) baton. The arm is solved with
+  // depth — hands in front of the body, elbows out, down and back — so it
+  // foreshortens and the elbow swings naturally instead of flipping sides.
+  drawArm(shoulderX, shoulderY, onDark) {
+    // The shoulder gives a little as the hand rises.
+    const raise = constrain((400 - this.y) / 130, 0, 1);
+    const shoulder = [shoulderX, shoulderY - 5 * raise, 0];
+    const hand = [this.x, this.y, 80];
+    const pole = [this.direction * (0.5 + 0.2 * raise), 0.8 - 0.2 * raise, -0.3];
+    const [ex, ey] = elbowPosition(shoulder, hand, 104, 100, pole);
+
+    // Unit vector along the forearm as seen on screen.
+    const fx = this.x - ex, fy = this.y - ey;
+    const fLen = Math.hypot(fx, fy) || 1;
+    const ux = fx / Math.max(fLen, 40), uy = fy / Math.max(fLen, 40);
+
+    push();
+    strokeCap(ROUND);
+    strokeJoin(ROUND);
+    noFill();
+    if (onDark) stroke(168, 181, 198); else stroke(112, 119, 134);
+    strokeWeight(30);
+    line(shoulder[0], shoulder[1], ex, ey);
+    strokeWeight(25);
+    line(ex, ey, this.x - ux * 22, this.y - uy * 22);
+    // Shirt cuff
+    stroke(250);
+    strokeWeight(18);
+    line(this.x - ux * 14, this.y - uy * 14, this.x - ux * 11, this.y - uy * 11);
+
+    // The tip trails the stroke — high while the hand falls, low while it
+    // rises — and snaps level on the beat, where the hand turns around.
+    const wrist = constrain(this.velY * 0.0007, -0.5, 0.5);
+
     if (this.direction === -1) {
-      const batonLen = 60;
-      // Wrist-flick: baton tip rises to its highest point at the "and" of each beat
-      // (halfway between ictuses). sin(progress*π) peaks at 0.5 and returns to 0
-      // at beat boundaries, creating a natural wrist-rotation arc.
-      const beatProgress = state.lastBeatTime > 0 ? getAnimationProgress() : 0;
-      const wristLift = Math.sin(beatProgress * Math.PI) * (Math.PI * 0.22);
-      const baseAngle = Math.PI * 0.11 - wristLift;
-      const restX = this.x + Math.cos(baseAngle) * batonLen;
-      const restY = this.y + Math.sin(baseAngle) * batonLen;
-
-      if (this.batonTipX === null) {
-        this.batonTipX = restX;
-        this.batonTipY = restY;
-      }
-
-      // Spring-damper: underdamped so the tip overshoots slightly when the hand stops.
-      const stiffness = 0.22;
-      const damping = 0.68;
-      this.batonTipVX = (this.batonTipVX + (restX - this.batonTipX) * stiffness) * damping;
-      this.batonTipVY = (this.batonTipVY + (restY - this.batonTipY) * stiffness) * damping;
-      this.batonTipX += this.batonTipVX;
-      this.batonTipY += this.batonTipVY;
-
-      // Keep the baton rigid: project the tip back to exactly batonLen from the hand.
-      let dx = this.batonTipX - this.x;
-      let dy = this.batonTipY - this.y;
-      const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      dx = (dx / d) * batonLen;
-      dy = (dy / d) * batonLen;
-      this.batonTipX = this.x + dx;
-      this.batonTipY = this.y + dy;
-
-      stroke(230, 220, 200);
-      strokeWeight(3);
-      line(this.x, this.y, this.batonTipX, this.batonTipY);
+      const angle = -0.22 - wrist;
+      const cx = Math.cos(angle), cy = Math.sin(angle);
+      if (onDark) stroke(240, 232, 214); else stroke(124, 84, 48);
+      strokeWeight(3.5);
+      line(this.x, this.y, this.x + cx * 92, this.y + cy * 92);
+      strokeWeight(8);  // cork grip
+      line(this.x, this.y, this.x + cx * 14, this.y + cy * 14);
     }
 
-    // Draw hand
+    // Hand: palm along the forearm, flexing at the wrist, thumb on the inside.
     noStroke();
+    translate(this.x, this.y);
+    // Biased up and inward so the hand can't spin when the forearm points
+    // almost straight at the viewer and its on-screen direction is ambiguous.
+    rotate(Math.atan2(fy - 45, fx - this.direction * 60) + this.direction * wrist * 0.6);
     fill(255, 210, 170);
-    ellipse(this.x, this.y, this.handSize, this.handSize);
-    // Subtle highlight
-    fill(255, 235, 210, 160);
-    ellipse(this.x - 4, this.y - 5, 10, 10);
+    ellipse(1, 0, 35, 27);
+    fill(246, 194, 150);
+    ellipse(5, this.direction * 9, 19, 10);
+    pop();
   }
 }
 

@@ -1,4 +1,7 @@
 import { state } from './state.js';
+import {
+  beatClock, buildPath, drift, PoseBlend, positionAt, tempoScale, velocityAt,
+} from './conducting-motion.js';
 
 // ── 3D Conductor: cartoon maestro ────────────────────────────────────────────
 // A stylized, friendly cartoon conductor rendered with Three.js on a podium
@@ -14,16 +17,15 @@ import { state } from './state.js';
 //
 // The realism budget goes into motion, not the face:
 //   • the right hand traces true conducting beat patterns (down/left/right/up
-//     figures per meter). Each beat is a bounce: vertically a ballistic arc
-//     in time, so the hand snaps off the ictus, floats weightless at the top
-//     of the rebound and falls accelerating into the next beat; sideways it
-//     curves through the rebound point toward where the next beat lands.
-//     The elbow leads, lifting and winging out as the hand rises;
+//     figures per meter) on the path from conducting-motion.js: quick off the
+//     beat, floating at the top, falling into the next, looping smoothly
+//     around each beat, with slight variation from bar to bar. The elbow
+//     leads, lifting and winging out as the hand rises;
 //   • the left hand rests low against the stomach, below the conducting
 //     plane so it never obscures the baton, with only a breathing float and
 //     a slight downbeat acknowledgment;
-//   • a real-time baton spring (tip lags the stroke, whips past at each
-//     ictus and settles), slow body sway, brow raises on the
+//   • the wrist and baton trail each stroke and snap level on the beat; slow
+//     body sway, a gaze that wanders over the orchestra, brow raises on the
 //     downbeat, breathing, blinking and idle micro-motion. Body motion is
 //     deliberately not beat-synced — the beat lives in the baton alone.
 //
@@ -34,24 +36,6 @@ import { state } from './state.js';
 // the user's photo onto a curved face plate hugging the head; the cartoon
 // features hide underneath and return when the selfie is cleared.
 // ─────────────────────────────────────────────────────────────────────────────
-
-// Pattern amplitude scales with tempo: bigger, calmer strokes at slow tempos,
-// tighter ones when fast — like a real conductor.
-function tempoScale(bpm) {
-  const s = 1.15 - (bpm - 60) * 0.0032;
-  return Math.max(0.65, Math.min(1.15, s));
-}
-
-// Height at time t ∈ [0, 1] of a parabola in time that starts at y0, peaks
-// at `apex` and ends at y1 — a ball tossed from one ictus to the next under
-// constant gravity. Requires apex ≥ max(y0, y1).
-function ballisticArc(y0, apex, y1, t) {
-  const A = apex - y0;
-  const d = y1 - y0;
-  // Solve for the bulge h in y0 + (d + 4h)t − 4h·t² so its maximum is apex.
-  const h = (2 * A - d + 2 * Math.sqrt(Math.max(0, A * (A - d)))) / 4;
-  return y0 + (d + 4 * h) * t - 4 * h * t * t;
-}
 
 // ── Orbit camera constants ────────────────────────────────────────────────────
 // The camera rides a sphere around the maestro; the user can drag to orbit.
@@ -87,9 +71,13 @@ class Conductor3D {
 
     // Smoothed motion state. He faces the audience, so his right (baton)
     // hand is at world/screen -x and his left at +x.
-    this.smoothR = new THREE.Vector3(-0.14, 0.95, 0.2); // right-hand (baton) target
+    this.handR = new THREE.Vector3(-0.17, 0.92, 0.24); // right-hand (baton) target
+    this.handVel = new THREE.Vector3();                // its velocity, m/s
+    this.blendR = new PoseBlend();
     this.smoothL = new THREE.Vector3(0.15, 0.96, 0.18); // left-hand target
-    this.playBlend = 0;         // 0 at rest → 1 conducting (eased in/out)
+    this.smoothHandX = -0.2;    // slow-following hand x, drives the body
+    this.scale = null;          // stroke size, eased when the tempo changes
+    this.currentGaze = 0;
     this.currentSway = 0;
     this.currentYaw = 0;
     this.breathPhase = Math.random() * Math.PI * 2;
@@ -103,13 +91,6 @@ class Conductor3D {
     // Blinking
     this.blinkTimer = 1.5 + Math.random() * 2;
     this.blinkState = 0; // 0 open, >0 = seconds of blink remaining
-
-    // Baton spring-damper (gives the tip mass/inertia)
-    this.prevHandPos = null;
-    this.batonLagX = 0;
-    this.batonLagY = 0;
-    this.batonLagVelX = 0;
-    this.batonLagVelY = 0;
 
     // Orbit camera: drag targets + damped actual angles
     this.camAzimuth = CAM_DEF_AZIMUTH;
@@ -911,7 +892,7 @@ class Conductor3D {
 
   // ── Current beat state from the transport clock ──────────────────────────
 
-  _getConductingState() {
+  _getConductingState(dt) {
     const pattern = this.get3DPattern();
     const n = pattern.length;
     const playing = typeof Tone !== 'undefined'
@@ -919,73 +900,46 @@ class Conductor3D {
       && state.lastBeatTime > 0;
 
     if (!playing) {
-      return { playing: false, pos: null, fromIdx: 0, t: 0, measureProgress: 0 };
+      return { playing: false, pos: null, vel: null, fromIdx: 0, n, progress: 0 };
     }
 
-    // Same clock math as stage.getAnimationProgress(): secondsPerBeat is set
-    // atomically with lastBeatTime on each beat, so it stays correct through
-    // tempo ramps and two-measure patterns.
-    const beatDuration = state.secondsPerBeat || (60 / (Tone.Transport.bpm.value || 96));
-    const timeSinceLastBeat = Tone.now() - state.lastBeatTime - (state.bluetoothDelay / 1000);
-
-    let progress, effectiveAnimBeat;
-    if (timeSinceLastBeat < 0) {
-      progress = (timeSinceLastBeat + beatDuration) / beatDuration;
-      if (progress < 0) progress = 0;
-      effectiveAnimBeat = state.animBeat - 1;
-    } else {
-      progress = Math.min(timeSinceLastBeat / beatDuration, 1);
-      effectiveAnimBeat = state.animBeat;
-    }
-
-    const lastFired = (effectiveAnimBeat - 1 + state.beatsPerMeasure) % state.beatsPerMeasure;
-    const fromIdx = lastFired % n;
-    const toIdx = (fromIdx + 1) % n;
-
-    // Each beat is a bounce. Vertically the hand follows a ballistic arc
-    // in time (a parabola): it leaves the ictus at full speed, decelerates
-    // to a weightless float at the top of the rebound, and falls
-    // accelerating into the next ictus, where the direction reverses
-    // instantly — the "click" that makes a beat readable. Sideways and in
-    // depth it travels along a quadratic Bézier through the rebound point,
-    // so the stroke curves toward where the next beat lands.
-    const t = progress;
+    // secondsPerBeat is set atomically with lastBeatTime on each beat, so this
+    // stays correct through tempo ramps and two-measure patterns.
+    const beatSeconds = state.secondsPerBeat || (60 / (Tone.Transport.bpm.value || 96));
+    const { index, progress } = beatClock({
+      now: Tone.now(),
+      lastBeatTime: state.lastBeatTime,
+      delay: state.bluetoothDelay / 1000,
+      beatSeconds,
+      animBeat: state.animBeat,
+      beats: state.beatsPerMeasure
+    });
 
     // Pattern points are scaled around a pivot so strokes shrink at fast
     // tempos and open up at slow ones, then shifted toward the right
     // shoulder so strokes stay beside the body, not across it.
-    const scale = tempoScale(state.cachedBPM || 96);
+    const targetScale = tempoScale(state.cachedBPM || 96);
+    if (this.scale === null) this.scale = targetScale;
+    this.scale += (targetScale - this.scale) * (1 - Math.exp(-dt / 0.3));
+    const scale = this.scale * (1 + 0.05 * drift(this.clock.elapsedTime));
     const pivot = [-0.12, 1.08, 0.28];
     const OFFSET = [-0.08, 0.06, 0];
     // Horizontal strokes get an extra boost so left/right beats read clearly;
     // vertical amplitude is trimmed so the lowest ictus keeps elbow bend.
     const AXIS = [1.15, 0.95, 1.0];
     const sp = (v, i) => pivot[i] + (v - pivot[i]) * scale * AXIS[i] + OFFSET[i];
-    const p0 = pattern[fromIdx].ictus.map(sp);
-    const p1 = pattern[fromIdx].rebound.map(sp);
-    const p2 = pattern[toIdx].ictus.map(sp);
-    const mt = 1 - t;
-    const bez = i => mt * mt * p0[i] + 2 * mt * t * p1[i] + t * t * p2[i];
-
-    // Rebound apex: the height the pattern's rebound point implies, but
-    // always a clear bounce above the higher ictus — when the next beat
-    // lands higher than this one (3 → 4 in 4/4) a shallow apex made the hand
-    // drift up and stall into the beat with no click at all.
-    const minBounce = 0.05 * scale;
-    const apex = Math.max(0.25 * p0[1] + 0.5 * p1[1] + 0.25 * p2[1],
-      Math.max(p0[1], p2[1]) + minBounce);
-    const y = ballisticArc(p0[1], apex, p2[1], t);
-
-    const pos = [bez(0), y, bez(2)];
+    const path = buildPath(
+      pattern.map(({ ictus, rebound }) => ({ ictus: ictus.map(sp), rebound: rebound.map(sp) })),
+      { minBounce: 0.08 * scale }
+    );
 
     return {
       playing: true,
-      pos,
-      fromIdx,
+      pos: positionAt(path, index + progress, beatSeconds),
+      vel: velocityAt(path, index + progress, beatSeconds),
+      fromIdx: index,
       n,
-      t,
-      progress,
-      measureProgress: (fromIdx + progress) / n
+      progress
     };
   }
 
@@ -996,7 +950,7 @@ class Conductor3D {
   // series of elbow oddities.) Hand targets are given in world space, so the
   // hands stay pinned to the beat pattern while the body moves underneath.
 
-  _poseArm(key, targetWorld, beatT) {
+  _poseArm(key, targetWorld) {
     const rig = this.arms[key];
     if (!rig) return;
     const side = rig.side;
@@ -1056,50 +1010,27 @@ class Conductor3D {
     rig.elbow.quaternion.setFromUnitVectors(DOWN, foreDirLocal);
 
     if (key === 'R') {
-      // Baton wrist: flick that peaks mid-rebound, settles into the next ictus.
-      rig.wrist.rotation.set(-0.15 + Math.sin(beatT * Math.PI) * 0.18, 0, 0);
+      // The hand trails the forearm through each stroke, like the baton does.
+      rig.wrist.rotation.set(
+        -0.2 + clamp(this.handVel.y * 0.16, -0.4, 0.4), 0,
+        clamp(-this.handVel.x * 0.14, -0.3, 0.3)
+      );
     } else {
       rig.wrist.rotation.set(-0.35, side * -0.2, 0); // palm angled in, held calm
     }
   }
 
-  // Baton inertia: the tip lags the hand through fast strokes and whips
-  // past it when the hand reverses at an ictus, then settles with a small
-  // wobble. The baton is aimed in WORLD space (near-horizontal, wherever
-  // the arm is) — a real conductor's wrist keeps the stick pointed at the
-  // orchestra even as the arm sweeps.
-  //
-  // The lag is a damped spring integrated in real time (fixed substeps), so
-  // it behaves the same at any frame rate; the old per-frame spring was
-  // stiffer or looser with the frame rate and jittered on uneven frames.
-  _updateBatonDrag(pos, dt, playing) {
+  // The baton tip trails the hand through each stroke and snaps level on the
+  // beat, where the hand's vertical speed passes through zero. The baton is
+  // aimed in WORLD space (near-horizontal, wherever the arm is) — a real
+  // conductor's wrist keeps the stick pointed at the orchestra even as the
+  // arm sweeps.
+  _aimBaton(dt, playing) {
     if (!this.meshes.baton) return;
-    if (!this.prevHandPos) {
-      this.prevHandPos = pos.clone();
-      this.handVel = new THREE.Vector3();
-    }
-    if (dt > 0) {
-      const vel = new THREE.Vector3().subVectors(pos, this.prevHandPos).divideScalar(dt);
-      this.handVel.lerp(vel, 1 - Math.exp(-dt / 0.025));
-    }
-    this.prevHandPos.copy(pos);
-
-    // Radians of lag per m/s of hand speed: vertical strokes pitch the tip,
+    // Radians per m/s of hand speed: vertical strokes pitch the tip,
     // horizontal strokes yaw it.
-    const GAIN = 0.06;
-    const targetX = clamp(this.handVel.y * GAIN, -0.45, 0.45);
-    const targetY = clamp(-this.handVel.x * GAIN, -0.45, 0.45);
-    const W0 = 15, ZETA = 0.45; // natural frequency (rad/s), damping ratio
-    const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-    const h = dt / steps;
-    for (let i = 0; i < steps; i++) {
-      this.batonLagVelX += (W0 * W0 * (targetX - this.batonLagX) - 2 * ZETA * W0 * this.batonLagVelX) * h;
-      this.batonLagVelY += (W0 * W0 * (targetY - this.batonLagY) - 2 * ZETA * W0 * this.batonLagVelY) * h;
-      this.batonLagX += this.batonLagVelX * h;
-      this.batonLagY += this.batonLagVelY * h;
-    }
-    this.batonLagX = clamp(this.batonLagX, -0.6, 0.6);
-    this.batonLagY = clamp(this.batonLagY, -0.6, 0.6);
+    const pitch = clamp(this.handVel.y * 0.24, -0.45, 0.45);
+    const yaw = clamp(-this.handVel.x * 0.16, -0.35, 0.35);
 
     // Base attitude: while conducting the stick rides just above horizontal,
     // an extension of the forearm; at rest it relaxes tip-down. Yawed INWARD
@@ -1115,7 +1046,7 @@ class Conductor3D {
     const wq = new THREE.Quaternion();
     wrist.getWorldQuaternion(wq);
     const desired = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(this.batonPitch + this.batonLagX, 0.55 + this.batonLagY, 0)
+      new THREE.Euler(this.batonPitch + pitch, 0.55 + yaw, 0)
     );
     this.meshes.baton.quaternion.copy(wq.invert().multiply(desired));
   }
@@ -1139,9 +1070,7 @@ class Conductor3D {
 
     // ── Right-hand (baton, at −x) target ──
     const restR = new THREE.Vector3(-0.17, 0.92, 0.24);
-    const targetR = cs.playing
-      ? new THREE.Vector3(cs.pos[0], cs.pos[1], cs.pos[2])
-      : restR;
+    const targetR = cs.playing ? cs.pos : restR.toArray();
 
     // ── Left-hand (at +x) target: parked low against the stomach ──
     // It stays well below the conducting plane so it never blocks the baton
@@ -1158,24 +1087,20 @@ class Conductor3D {
       targetL.set(0.16, 0.9, 0.2); // resting at the side
     }
 
-    // Start/stop: ease between the rest pose and the pattern over ~0.4 s
-    // instead of snapping. While conducting the hand follows the pattern
-    // almost exactly (a 12 ms filter only hides meter-change pops) — a
-    // heavier filter made every ictus land visibly after the click.
-    const blendTarget = cs.playing ? 1 : 0;
-    this.playBlend += Math.sign(blendTarget - this.playBlend) * Math.min(Math.abs(blendTarget - this.playBlend), dt / 0.4);
-    const b = this.playBlend * this.playBlend * (3 - 2 * this.playBlend);
-    const blendedR = restR.clone().lerp(targetR, cs.playing ? b : 0);
-    const k = 1 - Math.exp(-dt / (cs.playing ? 0.012 : 0.09));
-    this.smoothR.lerp(blendedR, k);
+    // The hand follows the path exactly — any filter would land the beat after
+    // the click — and only eases on start, stop and meter changes.
+    this.handR.fromArray(this.blendR.update(targetR, cs.playing ? cs.n : 0, dt));
+    if (cs.playing) this.handVel.fromArray(cs.vel).multiplyScalar(1 - this.blendR.left);
+    else this.handVel.multiplyScalar(Math.exp(-dt / 0.1));
     this.smoothL.lerp(targetL, 1 - Math.exp(-dt / 0.08));
 
     // ── Body language ── (baton hand's neutral x is −0.2)
-    const handX = this.smoothR.x;
-    const swayTarget = cs.playing ? -(handX + 0.2) * 0.10 : 0;
-    const yawTarget = cs.playing ? -(handX + 0.2) * 0.14 : 0;
-    this.currentSway += (swayTarget - this.currentSway) * Math.min(1, dt * 4);
-    this.currentYaw += (yawTarget - this.currentYaw) * Math.min(1, dt * 4);
+    // The torso and head follow a slowed-down copy of the hand, so weight
+    // shifts through the bar instead of twitching with each stroke.
+    this.smoothHandX += (this.handR.x - this.smoothHandX) * (1 - Math.exp(-dt / 0.35));
+    const lean = cs.playing ? this.smoothHandX + 0.2 : 0;
+    this.currentSway += (-lean * 0.13 + 0.012 * drift(t, 1) - this.currentSway) * Math.min(1, dt * 4);
+    this.currentYaw += (-lean * 0.18 + 0.03 * drift(t, 3) - this.currentYaw) * Math.min(1, dt * 4);
 
     this.breathPhase += dt * (cs.playing ? 1.3 : 0.9);
     const breath = Math.sin(this.breathPhase) * 0.006;
@@ -1191,10 +1116,13 @@ class Conductor3D {
     this.upperBody.rotation.y = this.currentYaw + (cs.playing ? 0 : idleYaw * 0.6);
     this.upperBody.position.y = breath;
 
-    // Head: leads the baton slightly, wanders when idle.
+    // Head: looks around the orchestra in its own time, drifting a little
+    // toward the baton; wanders when idle.
+    const gaze = cs.playing ? lean * 0.3 + 0.16 * drift(t * 0.8, 5) : idleYaw;
+    this.currentGaze += (gaze - this.currentGaze) * Math.min(1, dt * 4);
     const head = this.meshes.headGroup;
-    head.rotation.x = cs.playing ? -0.04 : idlePitch;
-    head.rotation.y = (cs.playing ? (handX + 0.2) * 0.3 : idleYaw);
+    head.rotation.x = cs.playing ? -0.02 + 0.035 * drift(t, 7) : idlePitch;
+    head.rotation.y = this.currentGaze;
     head.rotation.z = -this.currentSway * 0.5;
 
     // Brows: pop on the downbeat.
@@ -1227,9 +1155,9 @@ class Conductor3D {
     // Body transform is final at this point — refresh the world matrix so the
     // arm solver's world→local conversion sees the pose being rendered.
     this.upperBody.updateWorldMatrix(true, false);
-    this._poseArm('R', this.smoothR, cs.playing ? cs.t : 0); // his right = baton
-    this._poseArm('L', this.smoothL, 0);
-    this._updateBatonDrag(this.smoothR, dt, cs.playing);
+    this._poseArm('R', this.handR); // his right = baton
+    this._poseArm('L', this.smoothL);
+    this._aimBaton(dt, cs.playing);
   }
 
   // ── Selfie face ───────────────────────────────────────────────────────────
@@ -1291,7 +1219,7 @@ class Conductor3D {
     this._updateSize();
     this._syncSelfie();
     this._applyCameraOrbit(dt);
-    this._applyPose(this._getConductingState(), dt);
+    this._applyPose(this._getConductingState(dt), dt);
     this.renderer.render(this.scene, this.camera);
   }
 

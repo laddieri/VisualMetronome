@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'vm-v16';
+const CACHE_VERSION = 'vm-v17';
 const PRECACHE = CACHE_VERSION + '-precache';
 const RUNTIME  = CACHE_VERSION + '-runtime';
 
@@ -37,6 +37,7 @@ const SHELL = [
   './js/modules/voice.js',
   './js/modules/stage.js',
   './js/modules/animations.js',
+  './js/modules/conducting-motion.js',
   './js/modules/conductor3d.js',
   './js/modules/camera.js',
   './js/modules/settings.js',
