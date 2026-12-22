@@ -21,9 +21,9 @@ import {
 //     beat, floating at the top, falling into the next, looping smoothly
 //     around each beat, with slight variation from bar to bar. The elbow
 //     leads, lifting and winging out as the hand rises;
-//   • the left hand rests low against the stomach, below the conducting
-//     plane so it never obscures the baton, with only a breathing float and
-//     a slight downbeat acknowledgment;
+//   • the left hand makes a smaller mirror image of the baton's figure, like
+//     the 2D conductor's. Its path is shifted out to his left so it stays
+//     clear of the baton when that crosses the body;
 //   • the wrist and baton trail each stroke and snap level on the beat; slow
 //     body sway, a gaze that wanders over the orchestra, brow raises on the
 //     downbeat, breathing, blinking and idle micro-motion. Body motion is
@@ -74,7 +74,8 @@ class Conductor3D {
     this.handR = new THREE.Vector3(-0.17, 0.92, 0.24); // right-hand (baton) target
     this.handVel = new THREE.Vector3();                // its velocity, m/s
     this.blendR = new PoseBlend();
-    this.smoothL = new THREE.Vector3(0.15, 0.96, 0.18); // left-hand target
+    this.handL = new THREE.Vector3(0.16, 0.9, 0.2);    // left-hand target
+    this.blendL = new PoseBlend();
     this.smoothHandX = -0.2;    // slow-following hand x, drives the body
     this.scale = null;          // stroke size, eased when the tempo changes
     this.currentGaze = 0;
@@ -86,7 +87,7 @@ class Conductor3D {
     this.prevBeatIndex = -1;
     this.measureCount = 0;
     this.ictusPulse = 0;       // 1 at each beat, decays — drives the spotlight breathe only
-    this.downbeatPulse = 0;    // same but only on beat 1 — drives brows/left hand
+    this.downbeatPulse = 0;    // same but only on beat 1 — drives brows
 
     // Blinking
     this.blinkTimer = 1.5 + Math.random() * 2;
@@ -1016,7 +1017,11 @@ class Conductor3D {
         clamp(-this.handVel.x * 0.14, -0.3, 0.3)
       );
     } else {
-      rig.wrist.rotation.set(-0.35, side * -0.2, 0); // palm angled in, held calm
+      // Palm angled in, trailing the stroke more gently than the baton hand.
+      rig.wrist.rotation.set(
+        -0.3 + clamp(this.handVel.y * 0.12, -0.3, 0.3), side * -0.2,
+        clamp(this.handVel.x * 0.08, -0.2, 0.2)
+      );
     }
   }
 
@@ -1072,27 +1077,24 @@ class Conductor3D {
     const restR = new THREE.Vector3(-0.17, 0.92, 0.24);
     const targetR = cs.playing ? cs.pos : restR.toArray();
 
-    // ── Left-hand (at +x) target: parked low against the stomach ──
-    // It stays well below the conducting plane so it never blocks the baton
-    // (chest-height gestures kept drifting into the beat pattern's lane).
-    // Only a breathing float and a barely-there downbeat acknowledgment.
-    const targetL = new THREE.Vector3(0.13, 0.95, 0.24);
-    if (cs.playing) {
-      targetL.y += Math.sin(this.breathPhase * 2) * 0.008;
-      let lift = 0;
-      if (cs.fromIdx === cs.n - 1) lift = cs.progress;       // rising into 1
-      else if (cs.fromIdx === 0) lift = 1 - cs.progress;     // settling after 1
-      targetL.y += lift * 0.025;
-    } else {
-      targetL.set(0.16, 0.9, 0.2); // resting at the side
-    }
+    // ── Left-hand (at +x) target: the baton's figure, mirrored and smaller ──
+    // Centred well out to his left: a true mirror image would cross into the
+    // baton's lane on the inward beats and hide it.
+    const sizeL = 1 + 0.08 * drift(t, 1); // varies independently of the baton hand
+    const targetL = cs.playing
+      ? [
+        0.425 - (cs.pos[0] + 0.2) * 0.32 * sizeL,
+        0.98 + (cs.pos[1] - 0.95) * 0.65 * sizeL,
+        cs.pos[2] - 0.04
+      ]
+      : [0.16, 0.9 + 0.004 * Math.sin(this.breathPhase), 0.2];
+    this.handL.fromArray(this.blendL.update(targetL, cs.playing ? cs.n : 0, dt));
 
     // The hand follows the path exactly — any filter would land the beat after
     // the click — and only eases on start, stop and meter changes.
     this.handR.fromArray(this.blendR.update(targetR, cs.playing ? cs.n : 0, dt));
     if (cs.playing) this.handVel.fromArray(cs.vel).multiplyScalar(1 - this.blendR.left);
     else this.handVel.multiplyScalar(Math.exp(-dt / 0.1));
-    this.smoothL.lerp(targetL, 1 - Math.exp(-dt / 0.08));
 
     // ── Body language ── (baton hand's neutral x is −0.2)
     // The torso and head follow a slowed-down copy of the hand, so weight
@@ -1156,7 +1158,7 @@ class Conductor3D {
     // arm solver's world→local conversion sees the pose being rendered.
     this.upperBody.updateWorldMatrix(true, false);
     this._poseArm('R', this.handR); // his right = baton
-    this._poseArm('L', this.smoothL);
+    this._poseArm('L', this.handL);
     this._aimBaton(dt, cs.playing);
   }
 

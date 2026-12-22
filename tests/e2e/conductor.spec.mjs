@@ -33,3 +33,26 @@ for (const type of ['conductor', 'conductor3d']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('conductor3d: the left hand conducts too, clear of the baton hand', async ({ page, errors }) => {
+  await openApp(page);
+  await setControl(page, 'animal-selector', 'conductor3d');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.Tone.Transport.state === 'started');
+  await page.waitForTimeout(1000);
+  const { travel, gap } = await page.evaluate(async () => {
+    const c = window.__vmConductor3D;
+    const ys = [];
+    let gap = Infinity;
+    const end = performance.now() + 3000;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      ys.push(c.handL.y);
+      gap = Math.min(gap, c.handL.distanceTo(c.handR));
+    }
+    return { travel: Math.max(...ys) - Math.min(...ys), gap };
+  });
+  expect(travel).toBeGreaterThan(0.1);
+  expect(gap).toBeGreaterThan(0.18); // hands never crowd each other
+  expect(errors).toEqual([]);
+});
